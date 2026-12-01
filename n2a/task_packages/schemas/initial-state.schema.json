@@ -1,0 +1,2678 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "N2A initial state v1 — normalized fixture, conversion required",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "apps"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "version": {
+      "const": 1
+    },
+    "os": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "locked": {
+          "type": "boolean",
+          "default": false
+        },
+        "notifications": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "wechat": {
+              "type": "boolean",
+              "default": true
+            },
+            "email": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        }
+      }
+    },
+    "apps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "wechat": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "user",
+            "contacts",
+            "chats",
+            "moments"
+          ],
+          "properties": {
+            "user": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "wxid",
+                "name"
+              ],
+              "properties": {
+                "wxid": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "avatar": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000,
+                  "description": "Optional image URL or path relative to the original WeChat assets directory."
+                }
+              }
+            },
+            "contacts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "wxid",
+                  "name"
+                ],
+                "properties": {
+                  "wxid": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "alias": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "isBlacklisted": {
+                    "type": "boolean"
+                  },
+                  "avatar": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "Optional image URL or path relative to the original WeChat assets directory."
+                  },
+                  "members": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "description": "Present only for a group chat. Members other than the owner; they need not be contacts. Group messages may come from the owner or any member.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "wxid",
+                        "name"
+                      ],
+                      "properties": {
+                        "wxid": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "chats": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "messages"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "isMuted": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "messages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "type",
+                        "senderId",
+                        "content",
+                        "at"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100,
+                          "pattern": "^[a-zA-Z0-9_-]+$"
+                        },
+                        "type": {
+                          "const": "text"
+                        },
+                        "read": {
+                          "type": "boolean",
+                          "description": "Optional owner read state. Omitted historical messages start as read."
+                        },
+                        "senderId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "content": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 10000
+                        },
+                        "at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "moments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "wxid",
+                  "content",
+                  "at"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "pattern": "^[a-zA-Z0-9_-]+$"
+                  },
+                  "wxid": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000
+                  },
+                  "at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+                  },
+                  "likedBy": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "uniqueItems": true
+                  },
+                  "comments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "wxid",
+                        "content",
+                        "at"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100,
+                          "pattern": "^[a-zA-Z0-9_-]+$"
+                        },
+                        "wxid": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "content": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        },
+                        "at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "email": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "account",
+            "messages"
+          ],
+          "properties": {
+            "account": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "address"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "address": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 254,
+                  "format": "email"
+                }
+              }
+            },
+            "messages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "folder",
+                  "fromName",
+                  "from",
+                  "to",
+                  "subject",
+                  "body",
+                  "read",
+                  "at"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "pattern": "^[a-zA-Z0-9_-]+$"
+                  },
+                  "folder": {
+                    "enum": [
+                      "inbox",
+                      "sent"
+                    ]
+                  },
+                  "fromName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 254,
+                    "format": "email"
+                  },
+                  "to": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 254,
+                    "format": "email"
+                  },
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50000
+                  },
+                  "read": {
+                    "type": "boolean"
+                  },
+                  "at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+                  },
+                  "replyTo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "pattern": "^[a-zA-Z0-9_-]+$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "calendar": {
+          "type": "object",
+          "properties": {
+            "events": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "pattern": "\\S"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300,
+                    "pattern": "\\S"
+                  },
+                  "type": {
+                    "enum": [
+                      "event",
+                      "birthday",
+                      "anniversary",
+                      "countdown"
+                    ]
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 10000
+                  },
+                  "location": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "allDay": {
+                    "type": "boolean"
+                  },
+                  "startAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "endAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "reminderMinutesBefore": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 10080
+                  },
+                  "alarmEnabled": {
+                    "type": "boolean"
+                  },
+                  "color": {
+                    "type": "string",
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "id",
+                  "title",
+                  "startAt",
+                  "endAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "events"
+          ],
+          "additionalProperties": false
+        },
+        "alipay": {
+          "type": "object",
+          "properties": {
+            "userInfo": {
+              "type": "object"
+            },
+            "balance": {
+              "type": "object"
+            },
+            "language": {
+              "type": "string"
+            },
+            "settings": {
+              "type": "object"
+            },
+            "transferRecords": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "category": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "\\S"
+                  },
+                  "includeInBudget": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "notifications": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "read": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "quickActionIds": {
+              "type": "array"
+            },
+            "mainServiceIds": {
+              "type": "array"
+            },
+            "commonServiceIds": {
+              "type": "array"
+            },
+            "financeServiceIds": {
+              "type": "array"
+            },
+            "myServicesListIds": {
+              "type": "array"
+            },
+            "myServicesGridIds": {
+              "type": "array"
+            },
+            "myCivicServiceIds": {
+              "type": "array"
+            },
+            "flashSale": {
+              "type": "array"
+            },
+            "conversations": {
+              "type": "array"
+            },
+            "chatHistory": {
+              "type": "object"
+            },
+            "contacts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "bankCards": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "bilibili": {
+          "type": "object",
+          "properties": {
+            "settings": {
+              "type": "object"
+            },
+            "user": {
+              "type": "object"
+            },
+            "videos": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "authors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "mid": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "mid"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "ebay": {
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "object"
+            },
+            "recentSearches": {
+              "type": "array"
+            },
+            "savedItems": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "cartItems": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "homeProducts": {
+              "type": "array"
+            },
+            "messages": {
+              "type": "array"
+            },
+            "settings": {
+              "type": "object"
+            },
+            "search": {
+              "type": "object"
+            },
+            "products": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "map": {
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "object"
+            },
+            "searchHistory": {
+              "type": "array"
+            },
+            "recentPlaces": {
+              "type": "array"
+            },
+            "settings": {
+              "type": "object"
+            },
+            "savedPlaces": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "placeId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "pattern": "\\S"
+                  },
+                  "label": {
+                    "type": "string",
+                    "maxLength": 20000
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "location": {
+              "type": "object"
+            },
+            "places": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "placeId": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "placeId"
+                ]
+              }
+            },
+            "routes": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "railway12306": {
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "object"
+            },
+            "passengers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "\\S"
+                  },
+                  "idType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "\\S"
+                  },
+                  "idNo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "\\S"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "isDefault": {
+                    "type": "boolean"
+                  },
+                  "ticketType": {
+                    "type": "string",
+                    "enum": [
+                      "成人",
+                      "儿童",
+                      "学生",
+                      "残军"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            },
+            "searchHistory": {
+              "type": "array"
+            },
+            "invoiceHeaders": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "\\S"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "企业",
+                      "个人/非企业"
+                    ]
+                  },
+                  "taxNo": {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "isDefault": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "stationBoardDepartures": {
+              "type": "array"
+            },
+            "stationBoardArrivals": {
+              "type": "array"
+            },
+            "notifications": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "read": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "account": {
+              "type": "object"
+            },
+            "studentVerify": {
+              "type": "object"
+            },
+            "orders": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "settings": {
+              "type": "object"
+            },
+            "timetable": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "trainCode",
+                  "date",
+                  "fromCity",
+                  "toCity",
+                  "fromStation",
+                  "toStation",
+                  "startTime",
+                  "arriveTime",
+                  "prices",
+                  "availability"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "redbook": {
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "object"
+            },
+            "notes": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            },
+            "comments": {
+              "type": "object"
+            },
+            "users": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            },
+            "chats": {
+              "type": "array"
+            },
+            "notifications": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "isRead": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "history": {
+              "type": "array"
+            },
+            "searchHistory": {
+              "type": "array"
+            },
+            "hotSearch": {
+              "type": "array"
+            },
+            "guessYouLike": {
+              "type": "array"
+            },
+            "settings": {
+              "type": "object"
+            },
+            "storage": {
+              "type": "object"
+            },
+            "publishDraft": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        },
+        "reddit": {
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "object"
+            },
+            "posts": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            },
+            "comments": {
+              "type": "object"
+            },
+            "chatThreads": {
+              "type": "object"
+            },
+            "chatReplies": {
+              "type": "object"
+            },
+            "settings": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        },
+        "spotify": {
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "object"
+            },
+            "recentPlays": {
+              "type": "array"
+            },
+            "likedSongs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "followedArtists": {
+              "type": "array"
+            },
+            "settings": {
+              "type": "object"
+            },
+            "currentUser": {
+              "type": "object"
+            },
+            "accounts": {
+              "type": "array"
+            },
+            "currentTrack": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "isPlaying": {
+              "type": "boolean"
+            },
+            "shuffle": {
+              "type": "boolean"
+            },
+            "repeat": {
+              "type": "string"
+            },
+            "queue": {
+              "type": "array"
+            },
+            "customPlaylists": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "\\S"
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 20000
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "playHistory": {
+              "type": "array"
+            },
+            "searchHistory": {
+              "type": "array"
+            },
+            "tracks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "tencent_meeting": {
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "object"
+            },
+            "theme": {
+              "type": "object"
+            },
+            "history": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "settings": {
+              "type": "object"
+            },
+            "personalRoom": {
+              "type": "object"
+            },
+            "messages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "read": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "otherDevices": {
+              "type": "array"
+            },
+            "contacts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "scheduledMeetings": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "\\S"
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "startAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "(Z|[+-]\\d\\d:\\d\\d)$"
+                  },
+                  "duration": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 1440
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "\\S"
+                  },
+                  "repeatType": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "daily",
+                      "workday",
+                      "weekly",
+                      "biweekly",
+                      "monthly"
+                    ]
+                  },
+                  "inviteeIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200,
+                      "pattern": "\\S"
+                    },
+                    "maxItems": 50
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "ongoingMeetings": {
+              "type": "array"
+            },
+            "activeMeeting": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pendingMeetingConfig": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "currentScheduledMeeting": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "weather": {
+          "type": "object",
+          "properties": {
+            "savedCities": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "settings": {
+              "type": "object"
+            },
+            "cities": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "forecasts": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "wechat_reading": {
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "object"
+            },
+            "users": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "audiobooks": {
+              "type": "array"
+            },
+            "recommendations": {
+              "type": "array"
+            },
+            "shelf": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "bookId": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "bookId"
+                ]
+              }
+            },
+            "bookProgress": {
+              "type": "object"
+            },
+            "readingRecords": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "recommendedAudiobooks": {
+              "type": "array"
+            },
+            "hotListeningChart": {
+              "type": "array"
+            },
+            "bookFriends": {
+              "type": "array"
+            },
+            "hotSearch": {
+              "type": "array"
+            },
+            "settings": {
+              "type": "object"
+            },
+            "readerPrefs": {
+              "type": "object"
+            },
+            "books": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "x": {
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "object"
+            },
+            "posts": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            },
+            "trends": {
+              "type": "array"
+            },
+            "notifications": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "read": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "conversations": {
+              "type": "array"
+            },
+            "searchHistory": {
+              "type": "array"
+            },
+            "settings": {
+              "type": "object"
+            },
+            "suggestedFollowingIds": {
+              "type": "array"
+            },
+            "users": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "browser": {
+          "type": "object",
+          "properties": {
+            "tabs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "url": {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 20000
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "activeTabId": {
+              "type": "string"
+            },
+            "visitedUrls": {
+              "type": "array"
+            },
+            "pages": {
+              "type": "array"
+            }
+          },
+          "additionalProperties": false
+        },
+        "calculator2": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "clock": {
+          "type": "object",
+          "properties": {
+            "alarms": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "hour": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "minute": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 59
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "repeat": {
+                    "type": "string",
+                    "enum": [
+                      "once",
+                      "daily",
+                      "workday",
+                      "holiday",
+                      "weekday"
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "vibrate": {
+                    "type": "boolean"
+                  },
+                  "autoDelete": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "selectedCityIds": {
+              "type": "array"
+            },
+            "cities": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "compass": {
+          "type": "object",
+          "properties": {
+            "headingDeg": {
+              "type": "number"
+            },
+            "levelAngleDeg": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "contacts": {
+          "type": "object",
+          "properties": {
+            "callLogs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "sims": {
+              "type": "array"
+            },
+            "businessHall": {
+              "type": "object"
+            },
+            "settings": {
+              "type": "object"
+            },
+            "people": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "\\S"
+                  },
+                  "phones": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200,
+                          "pattern": "\\S"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500,
+                          "pattern": "\\S"
+                        },
+                        "number": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500,
+                          "pattern": "\\S"
+                        },
+                        "isPrimary": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "number"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 20
+                  },
+                  "emails": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200,
+                          "pattern": "\\S"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500,
+                          "pattern": "\\S"
+                        },
+                        "email": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500,
+                          "pattern": "\\S"
+                        },
+                        "isPrimary": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "email"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 20
+                  },
+                  "company": {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "starred": {
+                    "type": "boolean"
+                  },
+                  "avatarColor": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "gallery": {
+          "type": "object",
+          "properties": {
+            "favorites": {
+              "type": "array"
+            }
+          },
+          "additionalProperties": false
+        },
+        "notes": {
+          "type": "object",
+          "properties": {
+            "settings": {
+              "type": "object"
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "content": {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "folderId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "pattern": "\\S"
+                  },
+                  "pinned": {
+                    "type": "boolean"
+                  },
+                  "locked": {
+                    "type": "boolean"
+                  },
+                  "isPrivate": {
+                    "type": "boolean"
+                  },
+                  "alarmAt": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "todos": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "\\S"
+                  },
+                  "completed": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "folders": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "selectedFolderId": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "sms": {
+          "type": "object",
+          "properties": {
+            "settings": {
+              "type": "object"
+            },
+            "conversations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "isPinned": {
+                    "type": "boolean"
+                  },
+                  "isUnread": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "messagesByConversationId": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "preferences": {
+              "type": "object"
+            },
+            "device": {
+              "type": "object"
+            },
+            "wifiNetworks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "ssid": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "ssid"
+                ]
+              }
+            },
+            "connectedSsid": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "file_manager": {
+          "type": "object",
+          "properties": {
+            "nodes": {
+              "type": "array"
+            },
+            "appendNodes": {
+              "type": "array",
+              "maxItems": 1000,
+              "description": "Append virtual files/directories after the default or explicitly replaced nodes. Existing paths cannot be overwritten."
+            }
+          },
+          "additionalProperties": false
+        },
+        "theme_store": {
+          "type": "object",
+          "properties": {
+            "themes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "current": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        },
+        "calculator": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "ctrip": {
+          "type": "object",
+          "properties": {
+            "orders": {
+              "type": "array"
+            },
+            "disruptions": {
+              "type": "array"
+            },
+            "flightOptions": {
+              "type": "array"
+            },
+            "hotels": {
+              "type": "array"
+            },
+            "changes": {
+              "type": "array"
+            },
+            "waivers": {
+              "type": "array"
+            },
+            "refunds": {
+              "type": "array"
+            }
+          },
+          "additionalProperties": false
+        },
+        "feishu": {
+          "type": "object",
+          "properties": {
+            "user": {
+              "type": "object"
+            },
+            "chats": {
+              "type": "array"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "minProperties": 1
+    },
+    "npcs": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "number": {
+            "type": "string",
+            "pattern": "^\\+?[0-9 ]{5,20}$"
+          },
+          "wxid": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "persona": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "memory": {
+            "type": "string",
+            "maxLength": 8000
+          },
+          "goals": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "channels": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "wechat",
+                "sms"
+              ]
+            }
+          },
+          "replyDelayMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "maxReplies": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    "telephonyMode": {
+      "type": "string",
+      "enum": [
+        "npc",
+        "twilio-human"
+      ],
+      "description": "Transport selection; real calls additionally require a local Studio authorization and host relay."
+    },
+    "telephony": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "routes"
+      ],
+      "properties": {
+        "routes": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "number",
+              "transport"
+            ],
+            "properties": {
+              "number": {
+                "type": "string",
+                "pattern": "^\\+?[0-9 ]{5,20}$"
+              },
+              "transport": {
+                "enum": [
+                  "twilio-human"
+                ]
+              },
+              "npcId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            }
+          }
+        }
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "kind": {
+            "enum": [
+              "news",
+              "portfolio",
+              "build",
+              "delivery"
+            ]
+          },
+          "appId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "provenance": {
+            "const": "fixture"
+          },
+          "data": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "appId",
+          "title",
+          "observedAt",
+          "validUntil",
+          "provenance",
+          "data"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "news"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "lists": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1000
+                                },
+                                "summary": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1000
+                                },
+                                "impact": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1000
+                                },
+                                "sources": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 100
+                                      },
+                                      "url": {
+                                        "type": "string",
+                                        "format": "uri"
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "url"
+                                    ]
+                                  },
+                                  "maxItems": 10
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title",
+                                "summary",
+                                "impact",
+                                "sources"
+                              ]
+                            },
+                            "maxItems": 10,
+                            "minItems": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "items"
+                        ]
+                      },
+                      "maxItems": 6
+                    },
+                    "inputCount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100000
+                    },
+                    "channels": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "maxItems": 50
+                    },
+                    "selection": {
+                      "enum": [
+                        "fixture-editorial"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "lists",
+                    "inputCount",
+                    "channels",
+                    "selection"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "portfolio"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "currency": {
+                      "enum": [
+                        "CNY",
+                        "USD",
+                        "HKD"
+                      ]
+                    },
+                    "positions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "value": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1000000000000.0
+                          },
+                          "previousValue": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1000000000000.0
+                          },
+                          "sector": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "value",
+                          "previousValue",
+                          "sector"
+                        ]
+                      },
+                      "maxItems": 30,
+                      "minItems": 1
+                    },
+                    "benchmarkName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "chart": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "value": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1000000000000.0
+                          },
+                          "benchmark": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1000000000000.0
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "value",
+                          "benchmark"
+                        ]
+                      },
+                      "maxItems": 100
+                    },
+                    "limit": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "riskSector": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    }
+                  },
+                  "required": [
+                    "currency",
+                    "positions",
+                    "benchmarkName",
+                    "chart",
+                    "limit",
+                    "riskSector"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "build"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "project": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "environment": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "commit": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "passed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "status": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "owner": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "artifact": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000
+                    },
+                    "next": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000
+                    }
+                  },
+                  "required": [
+                    "project",
+                    "environment",
+                    "commit",
+                    "passed",
+                    "total",
+                    "status",
+                    "owner",
+                    "artifact",
+                    "next"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "delivery"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "status": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "eta": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000
+                    },
+                    "orderId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "next": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "eta",
+                    "detail",
+                    "orderId",
+                    "next"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "maxItems": 50
+    }
+  }
+}

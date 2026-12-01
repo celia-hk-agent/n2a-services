@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "N2A task package v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "id",
+    "title",
+    "environment",
+    "agentContext"
+  ],
+  "oneOf": [
+    {
+      "required": [
+        "scenario"
+      ]
+    },
+    {
+      "required": [
+        "script"
+      ]
+    }
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "version": {
+      "const": 2
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[a-zA-Z0-9_-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "initialTime",
+        "initialState"
+      ],
+      "properties": {
+        "initialTime": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "initialState": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*[:\\\\]).+$"
+        }
+      }
+    },
+    "agentContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user",
+        "memory"
+      ],
+      "properties": {
+        "user": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*[:\\\\]).+$"
+        },
+        "memory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*[:\\\\]).+$"
+        }
+      }
+    },
+    "scenario": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*[:\\\\]).+$"
+    },
+    "script": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*[:\\\\]).+$",
+      "description": "Dynamic demo script (YAML author format). Exactly one of scenario and script is required; script compiles to a v2 scenario and enables decision points and the EventScheduleAgent."
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "replyMode": {
+          "enum": [
+            "approval",
+            "direct"
+          ],
+          "default": "approval"
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 86400000,
+          "default": 300000
+        },
+        "completionEventIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[a-zA-Z0-9_-]+$"
+          },
+          "uniqueItems": true,
+          "description": "Event IDs that require a terminal Agent turn record before the run can close. This is not proof of task success."
+        },
+        "waitForPendingProposals": {
+          "type": "boolean",
+          "default": true,
+          "description": "After all events and required turns, wait for pending proposals to resolve. Never blocks delivery of the next event."
+        },
+        "agentTurnTimeoutMs": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 86400000,
+          "default": 60000,
+          "description": "Real-time budget per Agent turn. On timeout stop outstanding tool writes before allowing the next event."
+        },
+        "decisionFeedback": {
+          "type": "boolean",
+          "default": true,
+          "description": "Manual and fixed-policy user decisions enqueue a user_decision turn. Explicit decision events use their own mode."
+        },
+        "mergeQueuedInputs": {
+          "type": "boolean",
+          "description": "Default: false; opt in explicitly per task (the dynamic demo enables this) (existing evaluators attribute work to one input per turn). When the Agent claims a turn, notification-like inputs (notification, follow_up, user_decision, checkin) queued directly behind it join that one turn in arrival order; owner chat (user_message) is never merged. See ADR 0014.",
+          "default": false
+        },
+        "continueAfterFailedTurn": {
+          "type": "boolean",
+          "description": "Default: false; opt in explicitly per task (the dynamic demo enables this). When an Agent turn fails (for example the model provider still fails after its bounded retries), the turn is recorded as failed and the run continues with the next input instead of ending. Turns with unknown outcomes (timeouts, lost connections) still end the run.",
+          "default": false
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "script",
+        "trigger"
+      ],
+      "properties": {
+        "script": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*[:\\\\]).+$"
+        },
+        "trigger": {
+          "enum": [
+            "after_event",
+            "after_agent_turn",
+            "after_proposal_resolved",
+            "after_task"
+          ]
+        },
+        "eventIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[a-zA-Z0-9_-]+$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "trigger": {
+                "const": "after_task"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "eventIds"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "eventIds"
+            ]
+          }
+        }
+      ]
+    },
+    "simulatedUser": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brief"
+      ],
+      "description": "Optional LLM-simulated phone owner. The brief is private task-author data: it is frozen with the run and never shown to the Agent. After each Agent turn with a visible reply, the owner model answers as a direct user message.",
+      "properties": {
+        "brief": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*[:\\\\]).+$",
+          "description": "JSON brief: name, profile, goal, knows, hidden, optional lang, maxTurns, minutesPerReply and scriptedReplies."
+        }
+      }
+    },
+    "judge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spec"
+      ],
+      "description": "Optional PersonalAgentBench-style LLM judge, for tasks with a simulatedUser. When the scenario is otherwise done, the service asks a model, once, who first raised each deciding fact (agent, user or none) and what kind each owner reply was, then runs the after_task evaluator with the verdicts in evidence.judge. The spec is private task-author data.",
+      "properties": {
+        "spec": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*[:\\\\]).+$",
+          "description": "JSON spec: facts [{id, text, from}], optional lang and timezone."
+        }
+      }
+    },
+    "npcs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spec"
+      ],
+      "description": "Optional LLM NPCs (PersonalAgentBench style): people with a direct WeChat chat who answer the Agent's messages after a delay in simulated minutes. The spec is private task-author data.",
+      "properties": {
+        "spec": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*[:\\\\]).+$",
+          "description": "JSON spec: npcs [{name, wxid, persona, delayMinutes, timedFacts, scriptedReplies}], optional lang and timezone."
+        }
+      }
+    }
+  }
+}

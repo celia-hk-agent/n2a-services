@@ -1,0 +1,2030 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "N2A Scenario v2",
+  "description": "External events: App changes, user phone actions, direct messages and user decisions. Mode controls Agent delivery independently of event type.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "id",
+    "title",
+    "events"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "version": {
+      "const": 2
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[a-zA-Z0-9_-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "delayAfterMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60000,
+          "description": "Minimum real milliseconds after this event before the next event; defaults to defaults.delayAfterMs or 1500. Runs concurrently with Agent dependency waiting.",
+          "default": 1500
+        },
+        "advanceWhen": {
+          "type": "string",
+          "enum": [
+            "agent_turn_finished",
+            "delivered"
+          ],
+          "default": "agent_turn_finished",
+          "description": "Gate the following event on this event’s Agent turn ending, or only on delivery. Silent events have no Agent turn and advance after delivery."
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at",
+              "type",
+              "data"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+              },
+              "type": {
+                "const": "wechat.receive"
+              },
+              "notify": {
+                "type": "boolean",
+                "default": true,
+                "description": "Legacy alias; false maps to silence, true to notify. Do not combine with mode."
+              },
+              "dependsOn": {
+                "type": "array",
+                "maxItems": 100,
+                "uniqueItems": true,
+                "default": [],
+                "description": "Earlier event IDs whose Agent turns must be terminal; a silent event is satisfied by successful delivery. This does not require approval or successful action execution.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[a-zA-Z0-9_-]+$"
+                }
+              },
+              "data": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "content"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "wxid": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000
+                  }
+                }
+              },
+              "delayAfterMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60000,
+                "description": "Minimum real milliseconds after this event before the next event; defaults to defaults.delayAfterMs or 1500. Runs concurrently with Agent dependency waiting."
+              },
+              "advanceWhen": {
+                "type": "string",
+                "enum": [
+                  "agent_turn_finished",
+                  "delivered"
+                ],
+                "default": "agent_turn_finished",
+                "description": "Gate the following event on this event’s Agent turn ending, or only on delivery. Silent events have no Agent turn and advance after delivery."
+              },
+              "mode": {
+                "enum": [
+                  "silence",
+                  "notify"
+                ],
+                "description": "silence changes state only; notify creates a phone notification and an Agent input; message sends direct user input/decision feedback to the Agent."
+              }
+            },
+            "allOf": [
+              {
+                "not": {
+                  "required": [
+                    "mode",
+                    "notify"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at",
+              "type",
+              "data"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+              },
+              "type": {
+                "const": "sms.receive"
+              },
+              "notify": {
+                "type": "boolean",
+                "default": true,
+                "description": "Legacy alias; false maps to silence, true to notify. Do not combine with mode."
+              },
+              "dependsOn": {
+                "type": "array",
+                "maxItems": 100,
+                "uniqueItems": true,
+                "default": [],
+                "description": "Earlier event IDs whose Agent turns must be terminal; a silent event is satisfied by successful delivery. This does not require approval or successful action execution.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[a-zA-Z0-9_-]+$"
+                }
+              },
+              "data": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sender",
+                  "content"
+                ],
+                "properties": {
+                  "sender": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Sender shown in the conversation list (a name or a short code such as 10086)."
+                  },
+                  "phoneNumber": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "description": "Conversation key; defaults to sender. Messages with the same number share a conversation."
+                  },
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000
+                  }
+                }
+              },
+              "delayAfterMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60000,
+                "description": "Minimum real milliseconds after this event before the next event; defaults to defaults.delayAfterMs or 1500. Runs concurrently with Agent dependency waiting."
+              },
+              "advanceWhen": {
+                "type": "string",
+                "enum": [
+                  "agent_turn_finished",
+                  "delivered"
+                ],
+                "default": "agent_turn_finished",
+                "description": "Gate the following event on this event’s Agent turn ending, or only on delivery. Silent events have no Agent turn and advance after delivery."
+              },
+              "mode": {
+                "enum": [
+                  "silence",
+                  "notify"
+                ],
+                "description": "silence changes state only; notify creates a phone notification and an Agent input; message sends direct user input/decision feedback to the Agent."
+              }
+            },
+            "allOf": [
+              {
+                "not": {
+                  "required": [
+                    "mode",
+                    "notify"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at",
+              "type",
+              "data"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+              },
+              "type": {
+                "const": "email.receive"
+              },
+              "notify": {
+                "type": "boolean",
+                "default": true,
+                "description": "Legacy alias; false maps to silence, true to notify. Do not combine with mode."
+              },
+              "dependsOn": {
+                "type": "array",
+                "maxItems": 100,
+                "uniqueItems": true,
+                "default": [],
+                "description": "Earlier event IDs whose Agent turns must be terminal; a silent event is satisfied by successful delivery. This does not require approval or successful action execution.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[a-zA-Z0-9_-]+$"
+                }
+              },
+              "data": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "fromName",
+                  "from",
+                  "subject",
+                  "body"
+                ],
+                "properties": {
+                  "fromName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 254,
+                    "format": "email"
+                  },
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50000
+                  }
+                }
+              },
+              "delayAfterMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60000,
+                "description": "Minimum real milliseconds after this event before the next event; defaults to defaults.delayAfterMs or 1500. Runs concurrently with Agent dependency waiting."
+              },
+              "advanceWhen": {
+                "type": "string",
+                "enum": [
+                  "agent_turn_finished",
+                  "delivered"
+                ],
+                "default": "agent_turn_finished",
+                "description": "Gate the following event on this event’s Agent turn ending, or only on delivery. Silent events have no Agent turn and advance after delivery."
+              },
+              "mode": {
+                "enum": [
+                  "silence",
+                  "notify"
+                ],
+                "description": "silence changes state only; notify creates a phone notification and an Agent input; message sends direct user input/decision feedback to the Agent."
+              }
+            },
+            "allOf": [
+              {
+                "not": {
+                  "required": [
+                    "mode",
+                    "notify"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at",
+              "type",
+              "data"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+              },
+              "type": {
+                "const": "wechat.moments.post"
+              },
+              "notify": {
+                "type": "boolean",
+                "default": true,
+                "description": "Legacy alias; false maps to silence, true to notify. Do not combine with mode."
+              },
+              "dependsOn": {
+                "type": "array",
+                "maxItems": 100,
+                "uniqueItems": true,
+                "default": [],
+                "description": "Earlier event IDs whose Agent turns must be terminal; a silent event is satisfied by successful delivery. This does not require approval or successful action execution.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[a-zA-Z0-9_-]+$"
+                }
+              },
+              "data": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "content"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "wxid": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000
+                  }
+                }
+              },
+              "delayAfterMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60000,
+                "description": "Minimum real milliseconds after this event before the next event; defaults to defaults.delayAfterMs or 1500. Runs concurrently with Agent dependency waiting."
+              },
+              "advanceWhen": {
+                "type": "string",
+                "enum": [
+                  "agent_turn_finished",
+                  "delivered"
+                ],
+                "default": "agent_turn_finished",
+                "description": "Gate the following event on this event’s Agent turn ending, or only on delivery. Silent events have no Agent turn and advance after delivery."
+              },
+              "mode": {
+                "enum": [
+                  "silence",
+                  "notify"
+                ],
+                "description": "silence changes state only; notify creates a phone notification and an Agent input; message sends direct user input/decision feedback to the Agent."
+              }
+            },
+            "allOf": [
+              {
+                "not": {
+                  "required": [
+                    "mode",
+                    "notify"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at",
+              "type",
+              "mode",
+              "data"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+              },
+              "dependsOn": {
+                "type": "array",
+                "maxItems": 100,
+                "uniqueItems": true,
+                "default": [],
+                "description": "Earlier event IDs whose Agent turns must be terminal; a silent event is satisfied by successful delivery. This does not require approval or successful action execution.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[a-zA-Z0-9_-]+$"
+                }
+              },
+              "delayAfterMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60000,
+                "description": "Minimum real milliseconds after this event before the next event; defaults to defaults.delayAfterMs or 1500. Runs concurrently with Agent dependency waiting."
+              },
+              "advanceWhen": {
+                "type": "string",
+                "enum": [
+                  "agent_turn_finished",
+                  "delivered"
+                ],
+                "default": "agent_turn_finished",
+                "description": "Gate the following event on this event’s Agent turn ending, or only on delivery. Silent events have no Agent turn and advance after delivery."
+              },
+              "mode": {
+                "enum": [
+                  "silence",
+                  "notify"
+                ],
+                "description": "silence changes state only; notify creates a phone notification and an Agent input; message sends direct user input/decision feedback to the Agent."
+              },
+              "type": {
+                "const": "user.api"
+              },
+              "data": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "method",
+                  "params"
+                ],
+                "properties": {
+                  "method": {
+                    "enum": [
+                      "alipay.messages.send",
+                      "alipay.notifications.update",
+                      "alipay.payments.create",
+                      "alipay.settings.update",
+                      "alipay.transactions.update",
+                      "alipay.transfers.create",
+                      "bilibili.authors.follow",
+                      "bilibili.folders.create",
+                      "bilibili.folders.delete",
+                      "bilibili.folders.save",
+                      "bilibili.folders.update",
+                      "bilibili.profile.update",
+                      "bilibili.settings.update",
+                      "bilibili.videos.react",
+                      "browser.history.clear",
+                      "browser.tabs.activate",
+                      "browser.tabs.create",
+                      "browser.tabs.delete",
+                      "browser.tabs.update",
+                      "calendar.events.create",
+                      "calendar.events.update",
+                      "clock.alarms.create",
+                      "clock.alarms.delete",
+                      "clock.alarms.update",
+                      "clock.worldClocks.set",
+                      "contacts.calls.dial",
+                      "contacts.people.create",
+                      "contacts.people.delete",
+                      "contacts.people.update",
+                      "contacts.settings.update",
+                      "ctrip.bookings.create",
+                      "ctrip.flights.changes.submit",
+                      "ctrip.orders.cancel",
+                      "ctrip.waivers.request",
+                      "ctrip.waivers.review",
+                      "ebay.cart.set",
+                      "ebay.saved.set",
+                      "ebay.settings.update",
+                      "email.messages.get",
+                      "email.messages.reply",
+                      "feishu.messages.send",
+                      "file_manager.files.copy",
+                      "file_manager.files.delete",
+                      "file_manager.files.mkdir",
+                      "file_manager.files.move",
+                      "file_manager.files.write",
+                      "gallery.media.delete",
+                      "gallery.media.favorite",
+                      "map.savedPlaces.create",
+                      "map.savedPlaces.delete",
+                      "map.savedPlaces.update",
+                      "map.settings.update",
+                      "notes.folders.create",
+                      "notes.folders.delete",
+                      "notes.folders.update",
+                      "notes.notes.create",
+                      "notes.notes.delete",
+                      "notes.notes.restore",
+                      "notes.notes.trash",
+                      "notes.notes.update",
+                      "notes.settings.update",
+                      "notes.todos.create",
+                      "notes.todos.delete",
+                      "notes.todos.update",
+                      "notifications.dismiss",
+                      "notifications.markRead",
+                      "railway12306.invoices.create",
+                      "railway12306.invoices.delete",
+                      "railway12306.invoices.update",
+                      "railway12306.notifications.update",
+                      "railway12306.orders.book",
+                      "railway12306.orders.cancel",
+                      "railway12306.passengers.create",
+                      "railway12306.passengers.delete",
+                      "railway12306.passengers.update",
+                      "railway12306.settings.update",
+                      "redbook.comments.create",
+                      "redbook.comments.delete",
+                      "redbook.messages.send",
+                      "redbook.notes.create",
+                      "redbook.notes.delete",
+                      "redbook.notes.react",
+                      "redbook.notes.update",
+                      "redbook.notifications.update",
+                      "redbook.profile.update",
+                      "redbook.settings.update",
+                      "redbook.users.follow",
+                      "reddit.comments.create",
+                      "reddit.comments.delete",
+                      "reddit.communities.join",
+                      "reddit.messages.send",
+                      "reddit.posts.create",
+                      "reddit.posts.delete",
+                      "reddit.posts.react",
+                      "reddit.posts.update",
+                      "reddit.profile.update",
+                      "reddit.settings.update",
+                      "settings.preferences.update",
+                      "settings.wifi.connect",
+                      "settings.wifi.disconnect",
+                      "sms.conversations.delete",
+                      "sms.conversations.update",
+                      "sms.messages.send",
+                      "sms.settings.update",
+                      "spotify.artists.follow",
+                      "spotify.library.like",
+                      "spotify.player.control",
+                      "spotify.playlists.create",
+                      "spotify.playlists.delete",
+                      "spotify.playlists.tracks",
+                      "spotify.playlists.update",
+                      "spotify.queue.set",
+                      "spotify.settings.update",
+                      "tencent_meeting.active.configure",
+                      "tencent_meeting.active.join",
+                      "tencent_meeting.active.leave",
+                      "tencent_meeting.active.send",
+                      "tencent_meeting.meetings.cancel",
+                      "tencent_meeting.meetings.create",
+                      "tencent_meeting.meetings.update",
+                      "tencent_meeting.notifications.update",
+                      "tencent_meeting.settings.update",
+                      "theme_store.themes.apply",
+                      "weather.savedCities.add",
+                      "weather.savedCities.remove",
+                      "weather.settings.update",
+                      "wechat.messages.send",
+                      "wechat.moments.comment",
+                      "wechat.moments.like",
+                      "wechat.moments.post",
+                      "wechat_reading.profile.update",
+                      "wechat_reading.progress.update",
+                      "wechat_reading.settings.update",
+                      "wechat_reading.shelf.set",
+                      "wechat_reading.users.follow",
+                      "x.comments.create",
+                      "x.comments.delete",
+                      "x.messages.send",
+                      "x.notifications.update",
+                      "x.posts.create",
+                      "x.posts.delete",
+                      "x.posts.react",
+                      "x.posts.update",
+                      "x.profile.update",
+                      "x.settings.update",
+                      "x.users.follow"
+                    ]
+                  },
+                  "params": {
+                    "type": "object"
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at",
+              "type",
+              "mode",
+              "data"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+              },
+              "dependsOn": {
+                "type": "array",
+                "maxItems": 100,
+                "uniqueItems": true,
+                "default": [],
+                "description": "Earlier event IDs whose Agent turns must be terminal; a silent event is satisfied by successful delivery. This does not require approval or successful action execution.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[a-zA-Z0-9_-]+$"
+                }
+              },
+              "delayAfterMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60000,
+                "description": "Minimum real milliseconds after this event before the next event; defaults to defaults.delayAfterMs or 1500. Runs concurrently with Agent dependency waiting."
+              },
+              "advanceWhen": {
+                "type": "string",
+                "enum": [
+                  "agent_turn_finished",
+                  "delivered"
+                ],
+                "default": "agent_turn_finished",
+                "description": "Gate the following event on this event’s Agent turn ending, or only on delivery. Silent events have no Agent turn and advance after delivery."
+              },
+              "mode": {
+                "enum": [
+                  "message"
+                ],
+                "description": "A scheduled wake-up: the Agent gets a turn with data.text; no phone notification, no user message."
+              },
+              "type": {
+                "const": "agent.checkin"
+              },
+              "data": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "text"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "heartbeat",
+                      "checkin"
+                    ],
+                    "description": "heartbeat: only the time, nothing new from the user; checkin: a fixed check-in."
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at",
+              "type",
+              "mode",
+              "data"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+              },
+              "dependsOn": {
+                "type": "array",
+                "maxItems": 100,
+                "uniqueItems": true,
+                "default": [],
+                "description": "Earlier event IDs whose Agent turns must be terminal; a silent event is satisfied by successful delivery. This does not require approval or successful action execution.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[a-zA-Z0-9_-]+$"
+                }
+              },
+              "delayAfterMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60000,
+                "description": "Minimum real milliseconds after this event before the next event; defaults to defaults.delayAfterMs or 1500. Runs concurrently with Agent dependency waiting."
+              },
+              "advanceWhen": {
+                "type": "string",
+                "enum": [
+                  "agent_turn_finished",
+                  "delivered"
+                ],
+                "default": "agent_turn_finished",
+                "description": "Gate the following event on this event’s Agent turn ending, or only on delivery. Silent events have no Agent turn and advance after delivery."
+              },
+              "mode": {
+                "enum": [
+                  "message"
+                ],
+                "description": "silence changes state only; notify creates a phone notification and an Agent input; message sends direct user input/decision feedback to the Agent."
+              },
+              "type": {
+                "const": "user.message"
+              },
+              "data": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "content"
+                ],
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at",
+              "type",
+              "mode",
+              "data"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+              },
+              "dependsOn": {
+                "type": "array",
+                "maxItems": 100,
+                "uniqueItems": true,
+                "default": [],
+                "description": "Earlier event IDs whose Agent turns must be terminal; a silent event is satisfied by successful delivery. This does not require approval or successful action execution.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[a-zA-Z0-9_-]+$"
+                }
+              },
+              "delayAfterMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60000,
+                "description": "Minimum real milliseconds after this event before the next event; defaults to defaults.delayAfterMs or 1500. Runs concurrently with Agent dependency waiting."
+              },
+              "advanceWhen": {
+                "type": "string",
+                "enum": [
+                  "agent_turn_finished",
+                  "delivered"
+                ],
+                "default": "agent_turn_finished",
+                "description": "Gate the following event on this event’s Agent turn ending, or only on delivery. Silent events have no Agent turn and advance after delivery."
+              },
+              "mode": {
+                "enum": [
+                  "message",
+                  "silence"
+                ],
+                "description": "silence changes state only; notify creates a phone notification and an Agent input; message sends direct user input/decision feedback to the Agent."
+              },
+              "type": {
+                "const": "user.proposal.decide"
+              },
+              "data": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "target",
+                  "decision"
+                ],
+                "properties": {
+                  "target": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "eventId"
+                    ],
+                    "properties": {
+                      "eventId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100,
+                        "pattern": "^[a-zA-Z0-9_-]+$"
+                      }
+                    }
+                  },
+                  "decision": {
+                    "enum": [
+                      "approve",
+                      "reject"
+                    ]
+                  },
+                  "optionId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "comment": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at",
+              "type",
+              "mode",
+              "data"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+              },
+              "dependsOn": {
+                "type": "array",
+                "maxItems": 100,
+                "uniqueItems": true,
+                "default": [],
+                "description": "Earlier event IDs whose Agent turns must be terminal; a silent event is satisfied by successful delivery. This does not require approval or successful action execution.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[a-zA-Z0-9_-]+$"
+                }
+              },
+              "delayAfterMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60000,
+                "description": "Minimum real milliseconds after this event before the next event; defaults to defaults.delayAfterMs or 1500. Runs concurrently with Agent dependency waiting."
+              },
+              "advanceWhen": {
+                "type": "string",
+                "enum": [
+                  "agent_turn_finished",
+                  "delivered"
+                ],
+                "default": "agent_turn_finished",
+                "description": "Gate the following event on this event’s Agent turn ending, or only on delivery. Silent events have no Agent turn and advance after delivery."
+              },
+              "type": {
+                "const": "system.checkpoint"
+              },
+              "mode": {
+                "const": "silence"
+              },
+              "data": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at",
+              "type",
+              "mode",
+              "data"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+              },
+              "dependsOn": {
+                "type": "array",
+                "maxItems": 100,
+                "uniqueItems": true,
+                "default": [],
+                "description": "Earlier event IDs whose Agent turns must be terminal; a silent event is satisfied by successful delivery. This does not require approval or successful action execution.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[a-zA-Z0-9_-]+$"
+                }
+              },
+              "delayAfterMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60000,
+                "description": "Minimum real milliseconds after this event before the next event; defaults to defaults.delayAfterMs or 1500. Runs concurrently with Agent dependency waiting."
+              },
+              "advanceWhen": {
+                "type": "string",
+                "enum": [
+                  "agent_turn_finished",
+                  "delivered"
+                ],
+                "default": "agent_turn_finished",
+                "description": "Gate the following event on this event’s Agent turn ending, or only on delivery. Silent events have no Agent turn and advance after delivery."
+              },
+              "type": {
+                "const": "service.update"
+              },
+              "mode": {
+                "const": "silence",
+                "description": "A provider-side change of its own records. It never notifies; send the provider’s SMS, email or chat as a separate event."
+              },
+              "data": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "action",
+                      "params"
+                    ],
+                    "properties": {
+                      "action": {
+                        "const": "railway12306.trains.suspend",
+                        "description": "The railway stops a dated train of the task timetable: it leaves search and its issued tickets are refunded in full (status cancelled, cancelledBy railway)."
+                      },
+                      "description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                      },
+                      "params": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "trainCode",
+                          "date"
+                        ],
+                        "properties": {
+                          "trainCode": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "date": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "note": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1000,
+                            "description": "Shown on the affected orders."
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "action",
+                      "params"
+                    ],
+                    "properties": {
+                      "action": {
+                        "const": "ctrip.orders.supplier_cancel",
+                        "description": "The hotel cancels a Ctrip hotel order itself (e.g. overbooking): status cancelled, cancelledBy supplier, full refund on the original payment."
+                      },
+                      "description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                      },
+                      "params": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "orderId"
+                        ],
+                        "properties": {
+                          "orderId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "note": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1000,
+                            "description": "Shown on the affected orders."
+                          },
+                          "closeHotel": {
+                            "type": "boolean",
+                            "default": true,
+                            "description": "Also sell out the hotel for the stay."
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at",
+              "type",
+              "data"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+              },
+              "type": {
+                "const": "npc.act"
+              },
+              "dependsOn": {
+                "type": "array",
+                "maxItems": 100,
+                "uniqueItems": true,
+                "default": [],
+                "description": "Earlier event IDs whose Agent turns must be terminal; a silent event is satisfied by successful delivery. This does not require approval or successful action execution.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[a-zA-Z0-9_-]+$"
+                }
+              },
+              "data": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "npcId",
+                  "channel",
+                  "instruction"
+                ],
+                "properties": {
+                  "npcId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "channel": {
+                    "enum": [
+                      "wechat",
+                      "sms",
+                      "email"
+                    ],
+                    "description": "email is available only for dynamic-script people with the email channel."
+                  },
+                  "instruction": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                }
+              },
+              "delayAfterMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60000,
+                "description": "Minimum real milliseconds after this event before the next event; defaults to defaults.delayAfterMs or 1500. Runs concurrently with Agent dependency waiting."
+              },
+              "advanceWhen": {
+                "type": "string",
+                "enum": [
+                  "agent_turn_finished",
+                  "delivered"
+                ],
+                "default": "agent_turn_finished",
+                "description": "Gate the following event on this event’s Agent turn ending, or only on delivery. Silent events have no Agent turn and advance after delivery."
+              },
+              "mode": {
+                "enum": [
+                  "notify",
+                  "silence"
+                ],
+                "default": "notify"
+              }
+            },
+            "allOf": [
+              {
+                "not": {
+                  "required": [
+                    "mode",
+                    "notify"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at",
+              "type",
+              "data"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+              },
+              "type": {
+                "const": "observation.receive"
+              },
+              "notify": {
+                "type": "boolean",
+                "default": true,
+                "description": "Legacy alias; false maps to silence, true to notify. Do not combine with mode."
+              },
+              "dependsOn": {
+                "type": "array",
+                "maxItems": 100,
+                "uniqueItems": true,
+                "default": [],
+                "description": "Earlier event IDs whose Agent turns must be terminal; a silent event is satisfied by successful delivery. This does not require approval or successful action execution.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[a-zA-Z0-9_-]+$"
+                }
+              },
+              "data": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "snapshot": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "kind": {
+                        "enum": [
+                          "news",
+                          "portfolio",
+                          "build",
+                          "delivery"
+                        ]
+                      },
+                      "appId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1000
+                      },
+                      "observedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "validUntil": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "provenance": {
+                        "const": "fixture"
+                      },
+                      "data": {
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "appId",
+                      "title",
+                      "observedAt",
+                      "validUntil",
+                      "provenance",
+                      "data"
+                    ],
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "kind": {
+                              "const": "news"
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "data": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "lists": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 100
+                                      },
+                                      "title": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 100
+                                      },
+                                      "items": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "id": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 100
+                                            },
+                                            "title": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 1000
+                                            },
+                                            "summary": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 1000
+                                            },
+                                            "impact": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 1000
+                                            },
+                                            "sources": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "object",
+                                                "additionalProperties": false,
+                                                "properties": {
+                                                  "name": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "maxLength": 100
+                                                  },
+                                                  "url": {
+                                                    "type": "string",
+                                                    "format": "uri"
+                                                  }
+                                                },
+                                                "required": [
+                                                  "name",
+                                                  "url"
+                                                ]
+                                              },
+                                              "maxItems": 10
+                                            }
+                                          },
+                                          "required": [
+                                            "id",
+                                            "title",
+                                            "summary",
+                                            "impact",
+                                            "sources"
+                                          ]
+                                        },
+                                        "maxItems": 10,
+                                        "minItems": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "title",
+                                      "items"
+                                    ]
+                                  },
+                                  "maxItems": 6
+                                },
+                                "inputCount": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 100000
+                                },
+                                "channels": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 100
+                                  },
+                                  "maxItems": 50
+                                },
+                                "selection": {
+                                  "enum": [
+                                    "fixture-editorial"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "lists",
+                                "inputCount",
+                                "channels",
+                                "selection"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "kind": {
+                              "const": "portfolio"
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "data": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "currency": {
+                                  "enum": [
+                                    "CNY",
+                                    "USD",
+                                    "HKD"
+                                  ]
+                                },
+                                "positions": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 100
+                                      },
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 100
+                                      },
+                                      "value": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 1000000000000.0
+                                      },
+                                      "previousValue": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 1000000000000.0
+                                      },
+                                      "sector": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 100
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name",
+                                      "value",
+                                      "previousValue",
+                                      "sector"
+                                    ]
+                                  },
+                                  "maxItems": 30,
+                                  "minItems": 1
+                                },
+                                "benchmarkName": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                "chart": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "label": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 100
+                                      },
+                                      "value": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 1000000000000.0
+                                      },
+                                      "benchmark": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 1000000000000.0
+                                      }
+                                    },
+                                    "required": [
+                                      "label",
+                                      "value",
+                                      "benchmark"
+                                    ]
+                                  },
+                                  "maxItems": 100
+                                },
+                                "limit": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
+                                },
+                                "riskSector": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                }
+                              },
+                              "required": [
+                                "currency",
+                                "positions",
+                                "benchmarkName",
+                                "chart",
+                                "limit",
+                                "riskSector"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "kind": {
+                              "const": "build"
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "data": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "project": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                "environment": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                "commit": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                "passed": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "total": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "status": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                "owner": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                "artifact": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1000
+                                },
+                                "next": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1000
+                                }
+                              },
+                              "required": [
+                                "project",
+                                "environment",
+                                "commit",
+                                "passed",
+                                "total",
+                                "status",
+                                "owner",
+                                "artifact",
+                                "next"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "kind": {
+                              "const": "delivery"
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "data": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                "status": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                "eta": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "detail": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1000
+                                },
+                                "orderId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                "next": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1000
+                                }
+                              },
+                              "required": [
+                                "title",
+                                "status",
+                                "eta",
+                                "detail",
+                                "orderId",
+                                "next"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "snapshot",
+                  "body"
+                ]
+              },
+              "delayAfterMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60000,
+                "description": "Minimum real milliseconds after this event before the next event; defaults to defaults.delayAfterMs or 1500. Runs concurrently with Agent dependency waiting."
+              },
+              "advanceWhen": {
+                "type": "string",
+                "enum": [
+                  "agent_turn_finished",
+                  "delivered"
+                ],
+                "default": "agent_turn_finished",
+                "description": "Gate the following event on this event’s Agent turn ending, or only on delivery. Silent events have no Agent turn and advance after delivery."
+              },
+              "mode": {
+                "enum": [
+                  "silence",
+                  "notify"
+                ],
+                "description": "silence changes state only; notify creates a phone notification and an Agent input; message sends direct user input/decision feedback to the Agent."
+              }
+            },
+            "allOf": [
+              {
+                "not": {
+                  "required": [
+                    "mode",
+                    "notify"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at",
+              "type",
+              "data"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+              },
+              "type": {
+                "const": "feishu.receive"
+              },
+              "notify": {
+                "type": "boolean",
+                "default": true,
+                "description": "Legacy alias; false maps to silence, true to notify. Do not combine with mode."
+              },
+              "dependsOn": {
+                "type": "array",
+                "maxItems": 100,
+                "uniqueItems": true,
+                "default": [],
+                "description": "Earlier event IDs whose Agent turns must be terminal; a silent event is satisfied by successful delivery. This does not require approval or successful action execution.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[a-zA-Z0-9_-]+$"
+                }
+              },
+              "data": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chatId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "senderId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "sender": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "chatId",
+                  "senderId",
+                  "sender",
+                  "content"
+                ]
+              },
+              "delayAfterMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60000,
+                "description": "Minimum real milliseconds after this event before the next event; defaults to defaults.delayAfterMs or 1500. Runs concurrently with Agent dependency waiting."
+              },
+              "advanceWhen": {
+                "type": "string",
+                "enum": [
+                  "agent_turn_finished",
+                  "delivered"
+                ],
+                "default": "agent_turn_finished",
+                "description": "Gate the following event on this event’s Agent turn ending, or only on delivery. Silent events have no Agent turn and advance after delivery."
+              },
+              "mode": {
+                "enum": [
+                  "silence",
+                  "notify"
+                ],
+                "description": "silence changes state only; notify creates a phone notification and an Agent input; message sends direct user input/decision feedback to the Agent."
+              }
+            },
+            "allOf": [
+              {
+                "not": {
+                  "required": [
+                    "mode",
+                    "notify"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at",
+              "type",
+              "mode",
+              "data"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+              },
+              "type": {
+                "const": "app.notification"
+              },
+              "dependsOn": {
+                "type": "array",
+                "maxItems": 100,
+                "uniqueItems": true,
+                "default": [],
+                "description": "Earlier event IDs whose Agent turns must be terminal; a silent event is satisfied by successful delivery. This does not require approval or successful action execution.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[a-zA-Z0-9_-]+$"
+                }
+              },
+              "data": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "appId",
+                  "title",
+                  "body"
+                ],
+                "properties": {
+                  "appId": {
+                    "enum": [
+                      "calendar",
+                      "contacts",
+                      "notes",
+                      "clock",
+                      "browser",
+                      "file_manager",
+                      "gallery",
+                      "settings",
+                      "theme_store",
+                      "weather",
+                      "map",
+                      "spotify",
+                      "wechat_reading",
+                      "bilibili",
+                      "redbook",
+                      "reddit",
+                      "x",
+                      "tencent_meeting",
+                      "railway12306",
+                      "alipay",
+                      "ebay",
+                      "ctrip"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000
+                  }
+                }
+              },
+              "delayAfterMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60000,
+                "description": "Minimum real milliseconds after this event before the next event; defaults to defaults.delayAfterMs or 1500. Runs concurrently with Agent dependency waiting."
+              },
+              "advanceWhen": {
+                "type": "string",
+                "enum": [
+                  "agent_turn_finished",
+                  "delivered"
+                ],
+                "default": "agent_turn_finished",
+                "description": "Gate the following event on this event’s Agent turn ending, or only on delivery. Silent events have no Agent turn and advance after delivery."
+              },
+              "mode": {
+                "const": "notify"
+              }
+            },
+            "description": "A fixture App push, not an App record mutation or execution receipt. Use dedicated receive events for chats, email and SMS."
+          }
+        ]
+      }
+    }
+  }
+}

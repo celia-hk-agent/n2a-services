@@ -1,0 +1,1703 @@
+{
+  "alipay": {
+    "type": "object",
+    "properties": {
+      "visualRefreshEnabled": {
+        "type": "boolean"
+      },
+      "payment": {
+        "type": "object",
+        "properties": {
+          "payOrder": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "customOrderIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "maxItems": 100
+              }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          },
+          "fastPay": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "noPwdEnabled": {
+                "type": "boolean"
+              },
+              "easterEggEnabled": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "notifications": {
+        "type": "object",
+        "properties": {
+          "tradeSecurity": {
+            "type": "boolean"
+          },
+          "service": {
+            "type": "boolean"
+          },
+          "activity": {
+            "type": "boolean"
+          },
+          "avCall": {
+            "type": "boolean"
+          },
+          "avCallPopup": {
+            "type": "boolean"
+          },
+          "friendReminder": {
+            "type": "boolean"
+          },
+          "friendDetail": {
+            "type": "boolean"
+          },
+          "sound": {
+            "type": "boolean"
+          },
+          "vibration": {
+            "type": "boolean"
+          },
+          "avCallRing": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "general": {
+        "type": "object",
+        "properties": {
+          "refreshSoundEnabled": {
+            "type": "boolean"
+          },
+          "fontSizeLevel": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "darkMode": {
+            "type": "object",
+            "properties": {
+              "followSystem": {
+                "type": "boolean"
+              },
+              "mode": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          },
+          "speedModeEnabled": {
+            "type": "boolean"
+          },
+          "clipboardAllowRead": {
+            "type": "boolean"
+          },
+          "homeManage": {
+            "type": "object",
+            "properties": {
+              "searchBoxRecommendEnabled": {
+                "type": "boolean"
+              },
+              "searchBoxAmbienceEnabled": {
+                "type": "boolean"
+              },
+              "searchPreEnabled": {
+                "type": "boolean"
+              },
+              "voiceFloatEnabled": {
+                "type": "boolean"
+              },
+              "activityAmbienceEnabled": {
+                "type": "boolean"
+              },
+              "appDynamicEnabled": {
+                "type": "boolean"
+              },
+              "featureColumnEnabled": {
+                "type": "boolean"
+              },
+              "smartSceneEnabled": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          },
+          "myManage": {
+            "type": "object",
+            "properties": {
+              "documents": {
+                "type": "boolean"
+              },
+              "yuebao": {
+                "type": "boolean"
+              },
+              "huabei": {
+                "type": "boolean"
+              },
+              "antInsure": {
+                "type": "boolean"
+              },
+              "sesame": {
+                "type": "boolean"
+              },
+              "yulibao": {
+                "type": "boolean"
+              },
+              "mybankLoan": {
+                "type": "boolean"
+              },
+              "mybank": {
+                "type": "boolean"
+              },
+              "civic": {
+                "type": "boolean"
+              },
+              "orders": {
+                "type": "boolean"
+              },
+              "moreServices": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      }
+    },
+    "additionalProperties": false,
+    "minProperties": 1
+  },
+  "bilibili": {
+    "type": "object",
+    "properties": {
+      "language": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "timer": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "sleepReminder": {
+        "type": "boolean"
+      },
+      "recommend": {
+        "type": "object",
+        "properties": {
+          "playMode": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "autoPlay": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "bigCardSound": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "refresh": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "avatarEntry": {
+        "type": "object",
+        "properties": {
+          "watchVideo": {
+            "type": "boolean"
+          },
+          "listenVideo": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "offline": {
+        "type": "object",
+        "properties": {
+          "autoDownload": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "chase": {
+        "type": "object",
+        "properties": {
+          "xianXiuMode": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "push": {
+        "type": "object",
+        "properties": {
+          "like": {
+            "type": "boolean"
+          },
+          "comment": {
+            "type": "boolean"
+          },
+          "at": {
+            "type": "boolean"
+          },
+          "chat": {
+            "type": "boolean"
+          },
+          "followUp": {
+            "type": "boolean"
+          },
+          "recommend": {
+            "type": "boolean"
+          },
+          "hot": {
+            "type": "boolean"
+          },
+          "activity": {
+            "type": "boolean"
+          },
+          "chase": {
+            "type": "boolean"
+          },
+          "live": {
+            "type": "boolean"
+          },
+          "collection": {
+            "type": "boolean"
+          },
+          "search": {
+            "type": "boolean"
+          },
+          "otherSub": {
+            "type": "boolean"
+          },
+          "upload": {
+            "type": "boolean"
+          },
+          "logistics": {
+            "type": "boolean"
+          },
+          "value": {
+            "type": "boolean"
+          },
+          "security": {
+            "type": "boolean"
+          },
+          "other": {
+            "type": "boolean"
+          },
+          "banner": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "message": {
+        "type": "object",
+        "properties": {
+          "notify": {
+            "type": "boolean"
+          },
+          "smartBlock": {
+            "type": "boolean"
+          },
+          "replyAt": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "like": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "fan": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "support": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "supportCollapse": {
+            "type": "boolean"
+          },
+          "unfollowCollapse": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "harass": {
+        "type": "object",
+        "properties": {
+          "oneKey": {
+            "type": "boolean"
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "danmaku": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "pm": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "other": {
+        "type": "object",
+        "properties": {
+          "wifiPkg": {
+            "type": "boolean"
+          },
+          "clipboard": {
+            "type": "boolean"
+          },
+          "screenshotShare": {
+            "type": "boolean"
+          },
+          "watermark": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "imageQuality": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "playback": {
+        "type": "object",
+        "properties": {
+          "dataAuto": {
+            "type": "boolean"
+          },
+          "detailAuto": {
+            "type": "boolean"
+          },
+          "detailFullscreen": {
+            "type": "boolean"
+          },
+          "feedAuto": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "homeAuto": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "portraitFullscreen": {
+            "type": "boolean"
+          },
+          "pipOut": {
+            "type": "boolean"
+          },
+          "pipIn": {
+            "type": "boolean"
+          },
+          "backgroundListen": {
+            "type": "boolean"
+          },
+          "backgroundSeries": {
+            "type": "boolean"
+          },
+          "danmakuMemory": {
+            "type": "boolean"
+          },
+          "danmakuQuick": {
+            "type": "boolean"
+          },
+          "subtitleFeedback": {
+            "type": "boolean"
+          },
+          "subtitleDrag": {
+            "type": "boolean"
+          },
+          "hdr": {
+            "type": "boolean"
+          },
+          "fullscreenCount": {
+            "type": "boolean"
+          },
+          "gravity": {
+            "type": "boolean"
+          },
+          "volumeBalance": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "eyeCare": {
+            "type": "boolean"
+          },
+          "colorAid": {
+            "type": "boolean"
+          },
+          "https": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      }
+    },
+    "additionalProperties": false,
+    "minProperties": 1
+  },
+  "ebay": {
+    "type": "object",
+    "properties": {
+      "themeId": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "additionalProperties": false,
+    "minProperties": 1
+  },
+  "map": {
+    "type": "object",
+    "properties": {
+      "appDisplay": {
+        "type": "object",
+        "properties": {
+          "wlanOnly": {
+            "type": "boolean"
+          },
+          "satelliteView": {
+            "type": "boolean"
+          },
+          "accessibility": {
+            "type": "boolean"
+          },
+          "shakeFeedback": {
+            "type": "boolean"
+          },
+          "language": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "theme": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "distanceUnit": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "scaleBar": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "videoAutoplay": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "navigation": {
+        "type": "object",
+        "properties": {
+          "muteState": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "voiceVolume": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "playVoiceOverBluetooth": {
+            "type": "boolean"
+          },
+          "playVoiceDuringCalls": {
+            "type": "boolean"
+          },
+          "playAudioCues": {
+            "type": "boolean"
+          },
+          "showMediaControls": {
+            "type": "boolean"
+          },
+          "trafficAlerts": {
+            "type": "boolean"
+          },
+          "avoidTolls": {
+            "type": "boolean"
+          },
+          "avoidHighways": {
+            "type": "boolean"
+          },
+          "avoidFerries": {
+            "type": "boolean"
+          },
+          "fuelEfficient": {
+            "type": "boolean"
+          },
+          "colorScheme": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "distanceUnits": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "keepMapNorthUp": {
+            "type": "boolean"
+          },
+          "showRoutePreview": {
+            "type": "boolean"
+          },
+          "speedometer": {
+            "type": "boolean"
+          },
+          "drivingNotifications": {
+            "type": "boolean"
+          },
+          "bluetoothTunnelBeacon": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "locationPrivacy": {
+        "type": "object",
+        "properties": {
+          "saveRecentSearches": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "offlineMaps": {
+        "type": "object",
+        "properties": {
+          "autoUpdate": {
+            "type": "boolean"
+          },
+          "autoDownloadRecommended": {
+            "type": "boolean"
+          },
+          "downloadPreference": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "notifications": {
+        "type": "object",
+        "properties": {
+          "traffic": {
+            "type": "object",
+            "properties": {
+              "offlineMaps": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "nearbyTraffic": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "publicTransport": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "parkingLocation": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "desktopDirections": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          },
+          "recommendations": {
+            "type": "object",
+            "properties": {
+              "nearbyPlaces": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "newPlaces": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      }
+    },
+    "additionalProperties": false,
+    "minProperties": 1
+  },
+  "railway12306": {
+    "type": "object",
+    "properties": {
+      "fingerprint": {
+        "type": "boolean"
+      },
+      "notificationEnabled": {
+        "type": "boolean"
+      },
+      "notificationSound": {
+        "type": "boolean"
+      },
+      "notificationVibrate": {
+        "type": "boolean"
+      },
+      "fontSize": {
+        "type": "string",
+        "enum": [
+          "small",
+          "medium",
+          "large"
+        ]
+      },
+      "highContrast": {
+        "type": "boolean"
+      },
+      "version": {
+        "type": "string",
+        "enum": [
+          "standard",
+          "elder"
+        ]
+      },
+      "recentRecommend": {
+        "type": "boolean"
+      },
+      "adRecommend": {
+        "type": "boolean"
+      }
+    },
+    "additionalProperties": false,
+    "minProperties": 1
+  },
+  "redbook": {
+    "type": "object",
+    "properties": {
+      "general": {
+        "type": "object",
+        "properties": {
+          "useSystemFont": {
+            "type": "boolean"
+          },
+          "playAudio": {
+            "type": "boolean"
+          },
+          "autoRefresh": {
+            "type": "boolean"
+          },
+          "muteVideo": {
+            "type": "boolean"
+          },
+          "mobileDownload": {
+            "type": "boolean"
+          },
+          "videoHDR": {
+            "type": "boolean"
+          },
+          "imageHDR": {
+            "type": "boolean"
+          },
+          "mobileNetwork": {
+            "type": "boolean"
+          },
+          "history": {
+            "type": "boolean"
+          },
+          "videoInteraction": {
+            "type": "boolean"
+          },
+          "preUpload": {
+            "type": "boolean"
+          },
+          "teenMode": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "notification": {
+        "type": "object",
+        "properties": {
+          "receiveMsg": {
+            "type": "boolean"
+          },
+          "likeCollect": {
+            "type": "boolean"
+          },
+          "newFollow": {
+            "type": "boolean"
+          },
+          "comment": {
+            "type": "boolean"
+          },
+          "atMe": {
+            "type": "boolean"
+          },
+          "storeNotif": {
+            "type": "boolean"
+          },
+          "privateChat": {
+            "type": "boolean"
+          },
+          "groupChat": {
+            "type": "boolean"
+          },
+          "strangers": {
+            "type": "boolean"
+          },
+          "authorUpdates": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "liveReminder": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "contentRecommend": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "userRecommend": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "otherNotif": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "inAppBanner": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "privacy": {
+        "type": "object",
+        "properties": {
+          "oneClickProtect": {
+            "type": "boolean"
+          },
+          "showChatStatus": {
+            "type": "boolean"
+          },
+          "onlyFollowComment": {
+            "type": "boolean"
+          },
+          "onlyFollowDanmaku": {
+            "type": "boolean"
+          },
+          "onlyFollowAt": {
+            "type": "boolean"
+          },
+          "allowDownload": {
+            "type": "boolean"
+          },
+          "recommendPeople": {
+            "type": "boolean"
+          },
+          "onlineStatus": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "messagePermission": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "collectVisibility": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "commentVisibility": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "language": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "additionalProperties": false,
+    "minProperties": 1
+  },
+  "reddit": {
+    "type": "object",
+    "properties": {
+      "showNSFW": {
+        "type": "boolean"
+      },
+      "blurNSFW": {
+        "type": "boolean"
+      },
+      "showCommunityStyles": {
+        "type": "boolean"
+      },
+      "theme": {
+        "type": "string",
+        "enum": [
+          "light",
+          "dark",
+          "auto"
+        ]
+      },
+      "autoplayVideo": {
+        "type": "string",
+        "enum": [
+          "always",
+          "wifi",
+          "never"
+        ]
+      },
+      "quietAudio": {
+        "type": "boolean"
+      },
+      "inboxNotifications": {
+        "type": "boolean"
+      },
+      "commentReplyNotifications": {
+        "type": "boolean"
+      },
+      "upvoteNotifications": {
+        "type": "boolean"
+      },
+      "mentionNotifications": {
+        "type": "boolean"
+      },
+      "chatMessageNotifications": {
+        "type": "boolean"
+      },
+      "communityAlerts": {
+        "type": "boolean"
+      },
+      "trendingNotifications": {
+        "type": "boolean"
+      },
+      "homeFeedRecommendations": {
+        "type": "boolean"
+      },
+      "allowCookies": {
+        "type": "boolean"
+      },
+      "personalizedAds": {
+        "type": "boolean"
+      },
+      "showOnlineStatus": {
+        "type": "boolean"
+      },
+      "defaultCommentSort": {
+        "type": "string",
+        "enum": [
+          "best",
+          "top",
+          "new",
+          "controversial",
+          "old",
+          "qa"
+        ]
+      },
+      "rememberPerPostSort": {
+        "type": "boolean"
+      },
+      "textSize": {
+        "type": "string",
+        "enum": [
+          "small",
+          "default",
+          "large",
+          "extra-large"
+        ]
+      },
+      "reduceAnimations": {
+        "type": "boolean"
+      },
+      "openLinksInApp": {
+        "type": "boolean"
+      },
+      "savedImageAttribution": {
+        "type": "boolean"
+      },
+      "defaultMarkdown": {
+        "type": "boolean"
+      }
+    },
+    "additionalProperties": false,
+    "minProperties": 1
+  },
+  "spotify": {
+    "type": "object",
+    "properties": {
+      "dataSaver": {
+        "type": "object",
+        "properties": {
+          "saverMode": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "downloadCellular": {
+            "type": "boolean"
+          },
+          "downloadAudioOnly": {
+            "type": "boolean"
+          },
+          "streamAudioOnly": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "mediaQuality": {
+        "type": "object",
+        "properties": {
+          "wifiQuality": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "cellQuality": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "downloadQuality": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "playback": {
+        "type": "object",
+        "properties": {
+          "gapless": {
+            "type": "boolean"
+          },
+          "automix": {
+            "type": "boolean"
+          },
+          "crossfade": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "autoplay": {
+            "type": "boolean"
+          },
+          "monoAudio": {
+            "type": "boolean"
+          },
+          "broadcast": {
+            "type": "boolean"
+          },
+          "sleepTimer": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "sleepFade": {
+            "type": "boolean"
+          },
+          "lyricsEnabled": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "privacy": {
+        "type": "object",
+        "properties": {
+          "shareActivity": {
+            "type": "boolean"
+          },
+          "privateSession": {
+            "type": "boolean"
+          },
+          "recentArtists": {
+            "type": "boolean"
+          },
+          "publicPlaylists": {
+            "type": "boolean"
+          },
+          "profilePlaylists": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "contentDisplay": {
+        "type": "object",
+        "properties": {
+          "reduceMotion": {
+            "type": "boolean"
+          },
+          "canvas": {
+            "type": "boolean"
+          },
+          "explicit": {
+            "type": "boolean"
+          },
+          "unavailable": {
+            "type": "boolean"
+          },
+          "createBtn": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "appsDevices": {
+        "type": "object",
+        "properties": {
+          "voiceAssistant": {
+            "type": "boolean"
+          },
+          "connectControl": {
+            "type": "boolean"
+          },
+          "localVisibility": {
+            "type": "boolean"
+          },
+          "localFiles": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      }
+    },
+    "additionalProperties": false,
+    "minProperties": 1
+  },
+  "tencent_meeting": {
+    "type": "object",
+    "properties": {
+      "notifications": {
+        "type": "boolean"
+      },
+      "micOnJoin": {
+        "type": "boolean"
+      },
+      "speakerOnJoin": {
+        "type": "boolean"
+      },
+      "micFloating": {
+        "type": "boolean"
+      },
+      "micSound": {
+        "type": "boolean"
+      },
+      "cameraOnJoin": {
+        "type": "boolean"
+      },
+      "videoMirror": {
+        "type": "boolean"
+      },
+      "hideNonVideo": {
+        "type": "boolean"
+      },
+      "hideSelf": {
+        "type": "boolean"
+      },
+      "showPreview": {
+        "type": "boolean"
+      },
+      "danmu": {
+        "type": "boolean"
+      },
+      "showDuration": {
+        "type": "boolean"
+      },
+      "nearbyDiscovery": {
+        "type": "boolean"
+      },
+      "voiceExcitation": {
+        "type": "boolean"
+      },
+      "shortcutFloat": {
+        "type": "boolean"
+      },
+      "safeDrive": {
+        "type": "boolean"
+      },
+      "darkModeFollow": {
+        "type": "boolean"
+      },
+      "showIdentity": {
+        "type": "boolean"
+      }
+    },
+    "additionalProperties": false,
+    "minProperties": 1
+  },
+  "weather": {
+    "type": "object",
+    "properties": {
+      "morningEveningAlert": {
+        "type": "boolean"
+      },
+      "warningAlert": {
+        "type": "boolean"
+      },
+      "abnormalWeatherAlert": {
+        "type": "boolean"
+      },
+      "nightDnd": {
+        "type": "boolean"
+      },
+      "tempUnit": {
+        "type": "string",
+        "enum": [
+          "celsius",
+          "fahrenheit"
+        ]
+      },
+      "windUnit": {
+        "type": "string",
+        "enum": [
+          "beaufort",
+          "kmh",
+          "ms",
+          "mph",
+          "kn"
+        ]
+      },
+      "pressureUnit": {
+        "type": "string",
+        "enum": [
+          "hpa",
+          "mmhg",
+          "inhg"
+        ]
+      },
+      "nightAutoUpdate": {
+        "type": "boolean"
+      },
+      "revokeConsent": {
+        "type": "boolean"
+      }
+    },
+    "additionalProperties": false,
+    "minProperties": 1
+  },
+  "wechat_reading": {
+    "type": "object",
+    "properties": {
+      "autoLock": {
+        "type": "boolean"
+      },
+      "allowLandscape": {
+        "type": "boolean"
+      },
+      "hideThought": {
+        "type": "boolean"
+      },
+      "showTimeBattery": {
+        "type": "boolean"
+      },
+      "volumeKeyTurn": {
+        "type": "boolean"
+      },
+      "firstLineIndent": {
+        "type": "boolean"
+      },
+      "clickLeftNext": {
+        "type": "boolean"
+      },
+      "blockWebNovels": {
+        "type": "boolean"
+      },
+      "mixAudio": {
+        "type": "boolean"
+      },
+      "pageTurnStyle": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "darkMode": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "privacy": {
+        "type": "object",
+        "properties": {
+          "requireFollowRequest": {
+            "type": "boolean"
+          },
+          "hideVipGlobal": {
+            "type": "boolean"
+          },
+          "autoPrivateReading": {
+            "type": "boolean"
+          },
+          "shelfReplacement": {
+            "type": "boolean"
+          },
+          "rejectStrangerMsg": {
+            "type": "boolean"
+          },
+          "closePersonalizedRec": {
+            "type": "boolean"
+          },
+          "closeReadingRank": {
+            "type": "boolean"
+          },
+          "profile": {
+            "type": "object",
+            "properties": {
+              "showShelf": {
+                "type": "boolean"
+              },
+              "showLiked": {
+                "type": "boolean"
+              },
+              "showLists": {
+                "type": "boolean"
+              },
+              "showBadge": {
+                "type": "boolean"
+              },
+              "showThought": {
+                "type": "boolean"
+              },
+              "visibility": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "notifications": {
+        "type": "object",
+        "properties": {
+          "newFollower": {
+            "type": "boolean"
+          },
+          "newWechatFriend": {
+            "type": "boolean"
+          },
+          "activityWelfare": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      }
+    },
+    "additionalProperties": false,
+    "minProperties": 1
+  },
+  "x": {
+    "type": "object",
+    "properties": {
+      "showInteractionCounts": {
+        "type": "boolean"
+      },
+      "enablePostSwipeGesture": {
+        "type": "boolean"
+      },
+      "showLocalContent": {
+        "type": "boolean"
+      },
+      "yourTrends": {
+        "type": "boolean"
+      },
+      "markSensitive": {
+        "type": "boolean"
+      },
+      "showListening": {
+        "type": "boolean"
+      },
+      "allowEmail": {
+        "type": "boolean"
+      },
+      "allowPhone": {
+        "type": "boolean"
+      },
+      "syncContacts": {
+        "type": "boolean"
+      },
+      "pushOnlyDm": {
+        "type": "boolean"
+      },
+      "dmRequestFrom": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "enableAvCalls": {
+        "type": "boolean"
+      },
+      "allowCallFromFollowing": {
+        "type": "boolean"
+      },
+      "allowCallFromLogs": {
+        "type": "boolean"
+      },
+      "allowCallFromVerified": {
+        "type": "boolean"
+      },
+      "alwaysProxyCalls": {
+        "type": "boolean"
+      },
+      "filterLowQualityDMs": {
+        "type": "boolean"
+      },
+      "enableDebugLog": {
+        "type": "boolean"
+      },
+      "privatePosts": {
+        "type": "boolean"
+      },
+      "protectVideos": {
+        "type": "boolean"
+      },
+      "photoTagging": {
+        "type": "boolean"
+      },
+      "useRegion": {
+        "type": "boolean"
+      },
+      "prefRecommend": {
+        "type": "boolean"
+      },
+      "prefFollow": {
+        "type": "boolean"
+      },
+      "prefLiveSpace": {
+        "type": "boolean"
+      },
+      "prefNewsSports": {
+        "type": "boolean"
+      },
+      "fromXFollow": {
+        "type": "boolean"
+      },
+      "fromXNewsSports": {
+        "type": "boolean"
+      },
+      "fromXRecommend": {
+        "type": "boolean"
+      },
+      "fromXMoments": {
+        "type": "boolean"
+      },
+      "fromXLiveSpace": {
+        "type": "boolean"
+      },
+      "fromXOtherLive": {
+        "type": "boolean"
+      },
+      "fromXAlert": {
+        "type": "boolean"
+      },
+      "fromXNewFeatures": {
+        "type": "boolean"
+      },
+      "proNotify": {
+        "type": "boolean"
+      },
+      "onlyImportant": {
+        "type": "boolean"
+      },
+      "hideSuggestions": {
+        "type": "boolean"
+      }
+    },
+    "additionalProperties": false,
+    "minProperties": 1
+  },
+  "contacts": {
+    "type": "object",
+    "properties": {
+      "device_group": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "pref_key_dial_pad_touch_tone": {
+        "type": "boolean"
+      },
+      "pref_key_tone": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "pref_key_smart_group_company": {
+        "type": "boolean"
+      },
+      "pref_key_smart_group_location": {
+        "type": "boolean"
+      },
+      "pref_key_smart_group_frequency": {
+        "type": "boolean"
+      },
+      "pref_key_simple_mode": {
+        "type": "boolean"
+      },
+      "pref_key_word_photo": {
+        "type": "boolean"
+      },
+      "only_phones_v2": {
+        "type": "boolean"
+      },
+      "pref_key_display_sim_contacts": {
+        "type": "boolean"
+      },
+      "pref_key_show_firewall_calllog": {
+        "type": "boolean"
+      },
+      "pref_key_show_business_hall": {
+        "type": "boolean"
+      },
+      "button_turnover_mute": {
+        "type": "boolean"
+      },
+      "button_handon_ringer": {
+        "type": "boolean"
+      },
+      "button_crescendo_ringer": {
+        "type": "boolean"
+      },
+      "button_flash_when_ring": {
+        "type": "boolean"
+      },
+      "button_enable_proximity": {
+        "type": "boolean"
+      },
+      "button_auto_answer": {
+        "type": "boolean"
+      },
+      "button_auto_answer_delay": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "button_autoip": {
+        "type": "boolean"
+      },
+      "button_autoip_support_local_numbers": {
+        "type": "boolean"
+      },
+      "button_autoip_add_zero_prefix": {
+        "type": "boolean"
+      },
+      "button_auto_redial": {
+        "type": "boolean"
+      },
+      "button_missed_call_notify_times": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "button_connect_disconnect_vibrate": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "button_call_waiting_tone": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "pref_fold_answer_call": {
+        "type": "boolean"
+      },
+      "pref_unfold_turn_on_speaker": {
+        "type": "boolean"
+      },
+      "pref_unfold_close_camera": {
+        "type": "boolean"
+      },
+      "pref_unfold_show_incall_bubble": {
+        "type": "boolean"
+      },
+      "button_call_recording_notification": {
+        "type": "boolean"
+      },
+      "button_auto_record_call": {
+        "type": "boolean"
+      },
+      "button_auto_record_unknown": {
+        "type": "boolean"
+      },
+      "button_auto_record_yellowpage": {
+        "type": "boolean"
+      },
+      "button_enable_telocation": {
+        "type": "boolean"
+      },
+      "button_auto_country_code": {
+        "type": "boolean"
+      },
+      "perf_sensor_answer": {
+        "type": "boolean"
+      },
+      "button_incoming_call_report": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "button_smart_call_forward": {
+        "type": "boolean"
+      },
+      "default_sms_key": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "button_call_respond_via_sms": {
+        "type": "boolean"
+      },
+      "canned_response_pref_1": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "canned_response_pref_2": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "canned_response_pref_3": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "canned_response_pref_4": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "additionalProperties": false,
+    "minProperties": 1
+  },
+  "notes": {
+    "type": "object",
+    "properties": {
+      "notesViewMode": {
+        "type": "string",
+        "enum": [
+          "grid",
+          "list"
+        ]
+      },
+      "showWordCount": {
+        "type": "boolean"
+      }
+    },
+    "additionalProperties": false,
+    "minProperties": 1
+  },
+  "sms": {
+    "type": "object",
+    "properties": {
+      "free_sms_sim1": {
+        "type": "boolean"
+      },
+      "free_sms_sim2": {
+        "type": "boolean"
+      },
+      "5g_message": {
+        "type": "boolean"
+      },
+      "show_avatar": {
+        "type": "boolean"
+      },
+      "text_avatar": {
+        "type": "boolean"
+      },
+      "auto_convert_sms": {
+        "type": "boolean"
+      },
+      "auto_convert_mms": {
+        "type": "boolean"
+      },
+      "block_strangers": {
+        "type": "boolean"
+      },
+      "5g_auto_sms": {
+        "type": "boolean"
+      },
+      "5g_auto_mms": {
+        "type": "boolean"
+      },
+      "5g_read_report": {
+        "type": "boolean"
+      },
+      "wap_push": {
+        "type": "boolean"
+      },
+      "show_preview": {
+        "type": "boolean"
+      },
+      "delivery_report": {
+        "type": "boolean"
+      }
+    },
+    "additionalProperties": false,
+    "minProperties": 1
+  }
+}
