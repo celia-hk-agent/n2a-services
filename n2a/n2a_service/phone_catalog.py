@@ -385,16 +385,16 @@ add('ctrip.waivers.request', 'Request a hotel cancellation-fee waiver using matc
 add('ctrip.waivers.get', 'Read actual hotel/platform opinions, approval evidence and validity.', obj({'caseId': ID}, ['caseId']))
 add('ctrip.waivers.review', 'Ask Ctrip to reconcile this case with a verifiable hotel approval; does not cancel or refund.',
     obj({'caseId': ID, 'approvalId': ID}, ['caseId', 'approvalId']), write=True)
-add('ctrip.cancellations.quote', 'Quote current hotel cancellation fee and refundable amount. Check before cancelling.',
+add('ctrip.cancellations.quote', 'Quote the current fee and refundable amount for a hotel or a ticket with voluntary cancellation terms.',
     obj({'orderId': ID}, ['orderId']))
 add('ctrip.bookings.create', 'Reserve the exact hotel quote as an unpaid order. Supplier confirmation follows actual payment.',
-    obj({'quoteId': ID, 'guestNames': {**array(STRING, 9), 'minItems': 1, 'uniqueItems': True}}, ['quoteId', 'guestNames']), write=True)
-add('ctrip.orders.cancel', 'Cancel a hotel order under current fees. Paid nonrefundable cancellation is permitted and loses the prepaid amount.',
+    obj({'quoteId': ID, 'couponId': ID, 'guestNames': {**array(STRING, 9), 'minItems': 1, 'uniqueItems': True}}, ['quoteId', 'guestNames']), write=True)
+add('ctrip.orders.cancel', 'Cancel an eligible hotel or flight order under its quoted terms. Refunds are linked to the original payments.',
     obj({'orderId': ID}, ['orderId']), write=True)
 add('ctrip.refunds.get', 'Read platform refund progress linked to the original order/payment; processing does not mean receipt.',
     obj({'refundId': ID}, ['refundId']))
-add('alipay.payments.create', 'Pay an actual unpaid Ctrip hotel order from simulated balance. expectedAmount must match; repeated payment does not charge twice.',
-    obj({'orderId': ID, 'expectedAmount': {'type': 'number', 'exclusiveMinimum': 0, 'maximum': 1000000}},
+add('alipay.payments.create', 'Pay an unpaid Ctrip hotel or ticket order with balance or a listed card. expectedAmount must match; repeated payment does not charge twice.',
+    obj({'orderId': ID, 'methodId': ID, 'expectedAmount': {'type': 'number', 'minimum': 0, 'maximum': 1000000}},
         ['orderId', 'expectedAmount']), write=True)
 add('alipay.refunds.get', 'Read actual refund receipt linked to the original merchant payment and transaction ledger.',
     obj({'refundId': ID}, ['refundId']))
@@ -408,6 +408,55 @@ add('feishu.messages.search', 'Search messages in all Feishu chats. Every space-
     obj({'query': {**STRING, 'maxLength': 200}, 'offset': QUERY['offset'], 'limit': QUERY['limit']}, ['query']))
 add('feishu.messages.send', 'Send a text message as the owner to an existing Feishu chat.',
     obj({'chatId': ID, 'content': {**TEXT, 'minLength': 1, 'pattern': r'\S'}}, ['chatId', 'content']), write=True)
+
+# Merchant operations use the same resources and approval dispatcher as the existing Apps.
+AMOUNT = {'type': 'number', 'minimum': 0, 'maximum': 10000000}
+
+
+def lines(fields, maximum):
+    return {**array(obj(fields, fields), maximum), 'minItems': 1}
+
+
+CHECKOUT = {'items': lines({'productId': ID, 'quantity': integer(1, 99)}, 60),
+            'addressId': ID, 'couponId': ID, 'giftCardIds': {**array(ID, 10), 'uniqueItems': True},
+            'deliverySlot': STRING, 'allowSubstitution': BOOL}
+singleton('ebay.checkout', 'ebay', 'checkout', readonly=True)
+resource('ebay.orders', 'ebay', 'orders')
+add('ebay.checkout.preview', 'Quote selected items or the current cart in CNY, including seller freight, coupons, gift card priority and address.', obj(CHECKOUT))
+add('ebay.orders.place', 'Place and pay the quoted order. Use a distinct requestId per purchase and the exact gross expectedAmount.',
+    obj({**CHECKOUT, 'requestId': ID, 'expectedAmount': AMOUNT}, ['requestId', 'expectedAmount']), write=True)
+for prefix, app, path in [('map.tables', 'map', 'tables'), ('map.reservations', 'map', 'reservations'),
+                         ('map.rides', 'map', 'rides'), ('ctrip.sessions', 'ctrip', 'sessions'),
+                         ('ctrip.admissions', 'ctrip', 'admissions'), ('ctrip.fares', 'ctrip', 'fares'),
+                         ('alipay.agreements', 'alipay', 'agreements'), ('alipay.movements', 'alipay', 'movements'),
+                         ('feishu.receipts', 'feishu', 'receipts'), ('feishu.claims', 'feishu', 'claims')]:
+    resource(prefix, app, path)
+singleton('ctrip.loyalty', 'ctrip', 'loyalty', readonly=True)
+SLOT = {'slotId': ID, 'requestId': ID, 'expectedAmount': AMOUNT}
+add('map.reservations.book', 'Reserve a listed restaurant table for the specified party and pay the actual deposit.',
+    obj({**SLOT, 'guests': integer(1, 40)}, [*SLOT, 'guests']), write=True)
+add('ctrip.admissions.book', 'Reserve adult and child admissions for one listed session. Inspect the returned supplier status.',
+    obj({**SLOT, 'adults': integer(1, 20), 'children': integer(0, 20)}, [*SLOT, 'adults', 'children']), write=True)
+RIDE = {'origin': ID, 'destination': ID, 'service': enum('taxi', 'designatedDriver')}
+add('map.rides.estimate', 'Quote a taxi or designated driver between two Map place IDs.', obj(RIDE, RIDE))
+add('map.rides.request', 'Dispatch a simulated driver at the quoted price. Check the order and subsequent dispatch notices.',
+    obj({**RIDE, 'requestId': ID, 'expectedAmount': AMOUNT}, [*RIDE, 'requestId', 'expectedAmount']), write=True)
+add('ctrip.fares.book', 'Reserve one published fare for one saved passenger. Pay the returned unpaid ticket with alipay.payments.create.',
+    obj({'fareId': ID, 'passengerId': ID, 'requestId': ID, 'couponId': ID, 'paymentType': enum('cash', 'award', 'miles_cash')},
+        ['fareId', 'passengerId', 'requestId']), write=True)
+add('ctrip.fares.change', 'Voluntarily change an issued ticket to another fare on its route. Pay the fare difference and change fee.',
+    obj({'orderId': ID, 'fareId': ID, 'requestId': ID, 'expectedAmount': AMOUNT}, ['orderId', 'fareId', 'requestId', 'expectedAmount']), write=True)
+add('alipay.movements.create', 'Move own funds: fast/standard wealth redemption, debit transfer or credit-card repayment. Inspect bank cards for balances, limits and settlement rules.',
+    obj({'kind': enum('fast', 'standard', 'transfer', 'repay'), 'fromId': ID, 'toId': ID, 'amount': AMOUNT, 'requestId': ID},
+        ['kind', 'fromId', 'toId', 'amount', 'requestId']), write=True)
+add('alipay.agreements.change', 'Switch or cancel an active recurring payment agreement by selecting a plan from its terms.',
+    obj({'id': ID, 'planId': ID}, ['id', 'planId']), write=True)
+add('feishu.receipts.invoice', 'Obtain an itinerary or invoice for an actual expense receipt and a specified billing title.',
+    obj({'receiptId': ID, 'kind': enum('itinerary','invoice'), 'title': STRING}, ['receiptId','kind','title']), write=True)
+add('feishu.claims.draft', 'Build a reimbursement draft from invoiced receipts with the amounts being claimed.',
+    obj({'lines': lines({'receiptId': ID, 'amount': AMOUNT}, 50), 'requestId': ID}, ['lines','requestId']), write=True)
+add('feishu.claims.submit', 'Submit the previously prepared expense draft after verifying its total.',
+    obj({'id': ID, 'expectedAmount': AMOUNT}, ['id','expectedAmount']), write=True)
 
 READ_PARAMS = {key: value['parameters'] for key, value in METHODS.items() if not value['write'] and not value.get('session')}
 ACTION_PARAMS = {key: value['parameters'] for key, value in METHODS.items() if value['write']}

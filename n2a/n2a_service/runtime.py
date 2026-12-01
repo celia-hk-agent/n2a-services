@@ -22,7 +22,7 @@ import uuid
 from .package import load_package, timestamp
 from .storage import RunStore, encode, write_json, write_text
 from .events import mode as event_mode, validate_event
-from . import calendar, phone, travel, followups, telephony, npcs, simuser, judge, npc, rollback, scenario_fork, briefings, observations, phone_clock
+from . import accounts, commerce, calendar, phone, travel, followups, telephony, npcs, simuser, judge, npc, rollback, scenario_fork, briefings, observations, phone_clock
 from . import script as scripts
 from . import scheduler_agent
 from n2a_orchestrator.scenario import ScenarioScheduler
@@ -114,6 +114,10 @@ class Runtime:
             scripts_validate=scripts.validate,
             scripts_world_record=scripts.world_record,
             simuser_waiting=simuser.waiting,
+            commerce_next_ride=commerce.next_ride,
+            accounts_next_settlement=accounts.next_settlement,
+            accounts_settle=accounts.settle,
+            commerce_advance_rides=commerce.advance_rides,
             travel_advance=travel.advance,
             travel_next_due=travel.next_due,
             now=now,

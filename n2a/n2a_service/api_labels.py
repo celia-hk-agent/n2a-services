@@ -2,6 +2,9 @@
 from .phone_catalog import APPS
 
 RESOURCES = {
+ 'checkout':'结算资料','tables':'餐厅桌位','reservations':'订座','rides':'用车','sessions':'景区场次',
+ 'admissions':'门票订单','fares':'机票运价','loyalty':'会员权益','agreements':'扣款协议','movements':'资金划转',
+ 'receipts':'费用凭证','claims':'报销单',
  'people':'联系人','calls':'通话','audio':'语音','conversations':'会话','messages':'消息',
  'notes':'笔记','folders':'文件夹','todos':'待办','alarms':'闹钟','cities':'城市','worldClocks':'世界时钟',
  'tabs':'标签页','history':'历史记录','pages':'网页','files':'文件','media':'媒体','albums':'相册',
@@ -21,6 +24,7 @@ RESOURCES = {
  'interaction':'交互请求',
 }
 VERBS = {
+ 'preview':'预览','place':'下单','estimate':'估价','change':'变更','invoice':'开票','draft':'拟定',
  'inspect':'检查','list':'列出','get':'查看','search':'搜索','create':'创建','update':'修改','delete':'删除',
  'send':'发送','reply':'回复','submit':'提交','cancel':'取消','read':'读取','write':'写入',
  'trash':'移入回收站：','restore':'恢复','clear':'清空','activate':'切换到','set':'设置',

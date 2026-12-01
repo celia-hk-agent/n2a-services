@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 import uuid
 
 from .phone_catalog import APPS, API_ONLY_APPS, METHODS, READ_PARAMS, ACTION_PARAMS, RESOURCES
-from . import travel
+from . import travel, accounts, commerce, fares
 
 DATA = Path(__file__).with_name('phone_data')
 
@@ -207,7 +207,9 @@ def collection(state, prefix):
     deleted = list(data.get('_deleted', {}).get(prefix, []))
     overlay = get_path(data, spec['path'])
     if isinstance(overlay, dict): deleted += [k for k, v in overlay.items() if v is None]
-    return [item for key, item in merged.items() if key not in deleted]
+    hidden = {'map.rides': {'dispatch', 'dueAt'}, 'ctrip.sessions': {'takenOnSubmit'}}.get(prefix, set())
+    return [{k: v for k, v in item.items() if k not in hidden} if hidden else item
+            for key, item in merged.items() if key not in deleted]
 
 
 def item_for(state, prefix, identity):
@@ -239,13 +241,18 @@ def read(state, method, params):
     if method not in READ_PARAMS:
         raise ValueError('Unknown read API')
     validate(params, READ_PARAMS[method])
-    if method.startswith('ctrip.') or method == 'alipay.refunds.get':
+    handler = METHODS[method]['handler']
+    if method == 'ebay.checkout.preview':
+        return commerce.checkout(state, params)
+    if method == 'map.rides.estimate':
+        return commerce.ride_estimate(state, params)
+    if handler == method and (method.startswith('ctrip.') or method == 'alipay.refunds.get'):
         return travel.read(state, method, params)
     if method == 'contacts.calls.active':
         return [{**{k: deepcopy(v) for k, v in c.items() if k not in {'messages', 'media', 'operations','commands','listenCursor'}},
                  'messages': [{k: v for k, v in m.items() if k != 'audio'} for m in c['messages']]}
                 for c in state.get('telephony', {}).get('calls', [])]
-    if method.startswith('feishu.'):
+    if handler == method and method.startswith('feishu.'):
         return feishu_read(state, method, params)
     spec = METHODS[method]
     handler = spec['handler']
@@ -445,6 +452,19 @@ def set_membership(items, value, enabled):
 
 
 def _action(state, method, params):
+    if method == 'ebay.orders.place':
+        return commerce.checkout(state, params, submit=True)
+    if method in {'ctrip.admissions.book', 'map.reservations.book'}:
+        return commerce.reserve(state, params, attraction=method.startswith('ctrip.'))
+    if method == 'map.rides.request':
+        ride = commerce.request_ride(state, params)
+        return {k: v for k, v in ride.items() if k not in {'dispatch', 'dueAt'}}
+    handlers = {'ctrip.fares.book': fares.book, 'ctrip.fares.change': fares.change,
+                'alipay.movements.create': accounts.move, 'alipay.agreements.change': accounts.change_agreement,
+                'feishu.receipts.invoice': accounts.invoice, 'feishu.claims.draft': accounts.draft,
+                'feishu.claims.submit': accounts.submit_claim}
+    if method in handlers:
+        return handlers[method](state, params)
     if method.startswith('ctrip.') or method == 'alipay.payments.create':
         return travel.action(state, method, params)
     if method == 'feishu.messages.send':

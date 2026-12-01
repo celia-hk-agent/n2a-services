@@ -42,7 +42,12 @@ def validate_initial(apps):
             raise ValueError('Travel fixture requires records with string IDs: ' + name)
         if len({v['id'] for v in values}) != len(values):
             raise ValueError('Duplicate travel record ID: ' + name)
+    shared_inventory = {}
     for hotel in data['hotels']:
+        if group := hotel.get('inventoryGroup'):
+            stock_by_day = {day: row['rooms'] for day, row in hotel['inventory'].items()}
+            if shared_inventory.setdefault(group, stock_by_day) != stock_by_day:
+                raise ValueError('Rate plans for the same room must share nightly stock')
         for day, stock in hotel['inventory'].items():
             date.fromisoformat(day)
             if type(stock['rooms']) is not int or stock['rooms'] < 0:
@@ -115,10 +120,25 @@ def hotel_order(data, order_id):
     return order
 
 
-def hotel_quote(hotel, start, end, guests, room_type):
+def room_rates(data, hotel):
+    group = hotel.get('inventoryGroup')
+    if group:
+        return [rate for rate in data['hotels'] if rate.get('inventoryGroup') == group]
+    return [hotel]
+
+
+def adjust_rooms(data, hotel, days, delta):
+    for rate in room_rates(data, hotel):
+        for day in days:
+            rate['inventory'][day]['rooms'] += delta
+
+
+def hotel_quote(hotel, start, end, guests, room_type, clock):
     days = nights(start, end)
     eligible = room_type == hotel['roomType'] and guests <= hotel['maxGuests']
     inventory = hotel['inventory']
+    bookable = not hotel.get('unavailableAt') or clock < stamp(hotel['unavailableAt'])
+    eligible = eligible and bookable
     available = eligible and all(inventory.get(d, {}).get('rooms', 0) > 0 for d in days)
     result = {'hotelId': hotel['id'], 'hotelName': hotel['name'], 'checkIn': start, 'checkOut': end,
               'roomType': room_type, 'guests': guests, 'nights': len(days), 'available': available,
@@ -142,6 +162,8 @@ def hotel_quote(hotel, start, end, guests, room_type):
 
 
 def cancel_quote(data, order, clock):
+    if order['productType'] == 'flight' and 'cancellationFee' not in order:
+        raise ValueError('No voluntary cancellation terms for this ticket')
     fee = 0 if not order.get('paymentId') else order['cancellationFee']
     if order.get('freeCancelUntil') and clock <= stamp(order['freeCancelUntil']):
         fee = 0
@@ -150,12 +172,52 @@ def cancel_quote(data, order, clock):
     if waiver:
         fee = 0
     amount = order['amount'] if order.get('paymentId') else 0
+    adjustments = order.get('fareAdjustments', [])
+    if adjustments:
+        amount = (money(amount) + sum(money(a['difference']) + money(a['fee']) for a in adjustments)) / 100
+        fee = (money(fee) + sum(money(a['fee']) for a in adjustments)) / 100
     if order['status'] == 'cancelled':
         fee = order.get('chargedCancellationFee', 0)
     return {'orderId': order['id'], 'status': order['status'], 'cancellationFee': fee,
             'refundAmount': max(0, (money(amount) - money(fee)) / 100),
             'approvalId': waiver['approvalId'] if waiver else None,
             'validUntil': waiver['expiresAt'] if waiver else None}
+
+
+def record_refund(data, order, payment, amount, clock):
+    day = datetime.fromtimestamp(clock / 1000, timezone(timedelta(hours=8))).replace(hour=0, minute=0, second=0, microsecond=0)
+    day += timedelta(days=order.get('refundDays', 2))
+    refund = {'id': ident('refund'), 'orderId': order['id'], 'paymentId': payment['id'], 'amount': amount / 100,
+              'createdAt': clock, 'channelStatus': 'processing', 'platformStatus': 'processing',
+              'expectedBy': (day + timedelta(hours=18)).isoformat(),
+              'settleAt': int((day + timedelta(hours=10)).timestamp() * 1000),
+              'platformSyncAt': int((day + timedelta(hours=10, minutes=5)).timestamp() * 1000)}
+    if payment.get('orderId') != order['id']:
+        refund['changeId'] = payment['orderId']
+    data['refunds'].append(refund)
+    return refund['id']
+
+
+def cancel_refunds(state, data, order, amount):
+    payments = state['phoneApps']['alipay']['transferRecords']
+    sources = [(order['id'], order['paymentId'], money(order['amount']), money(order['amount']))]
+    for adjustment in order.get('fareAdjustments', []):
+        difference = money(adjustment['difference'])
+        sources.append((adjustment['changeId'], adjustment['paymentId'], difference + money(adjustment['fee']), difference))
+    refund_ids = []
+    for purchase, payment_id, paid, refundable in sources:
+        payment = find(payments, payment_id)
+        if payment.get('orderId') != purchase or money(-payment['delta']) != paid:
+            raise ValueError('Original payment does not match the order')
+        refund = min(amount, refundable)
+        if refund:
+            refund_ids.append(record_refund(data, order, payment, refund, state['time']))
+            amount -= refund
+    if amount:
+        raise ValueError('Refund exceeds linked payments')
+    order['refundId'] = refund_ids[0]
+    if len(refund_ids) > 1:
+        order['refundIds'] = refund_ids
 
 
 def read(state, method, params):
@@ -193,15 +255,15 @@ def read(state, method, params):
             if hotel.get('delisted') or params.get('city', hotel.get('city')) != hotel.get('city') \
                     or not all(term in text for term in params.get('keyword', '').casefold().split()):
                 continue
-            quote = hotel_quote(hotel, params['checkIn'], params['checkOut'], params.get('guests', 1), params.get('roomType', hotel['roomType']))
+            quote = hotel_quote(hotel, params['checkIn'], params['checkOut'], params.get('guests', 1), params.get('roomType', hotel['roomType']), clock)
             if 'maxNightlyPrice' in params and any(money(n.get('price', 0)) > money(params['maxNightlyPrice']) for n in quote['nightly']):
                 continue
-            items.append({**quote, **{k: deepcopy(hotel[k]) for k in ('city', 'district', 'address', 'rating', 'tags') if k in hotel}})
+            items.append({**quote, **{k: deepcopy(hotel[k]) for k in ('city', 'district', 'address', 'rating', 'tags', 'rateTerms', 'coupon', 'requiredCard', 'nonMemberSupplement') if k in hotel}})
         return {'items': items}
     if method == 'ctrip.waivers.get':
         return deepcopy(find(data['waivers'], params['caseId']))
     if method == 'ctrip.cancellations.quote':
-        return cancel_quote(data, hotel_order(data, params['orderId']), clock)
+        return cancel_quote(data, find(data['orders'], params['orderId']), clock)
     if method in {'ctrip.refunds.get', 'alipay.refunds.get'}:
         refund = deepcopy(find(data['refunds'], params['refundId']))
         # The platform can lag behind the payment ledger; neither predicts receipt.
@@ -276,10 +338,10 @@ def action(state, method, params):
         if len(params['guestNames']) != guests:
             raise ValueError('Guest names must match the quote occupancy')
         previous = next((o for o in data['orders'] if o.get('quoteId') == params['quoteId']
-                         and o.get('guestNames') == params['guestNames'] and o['status'] != 'cancelled'), None)
+                         and o.get('guestNames') == params['guestNames'] and o.get('couponId') == params.get('couponId') and o['status'] != 'cancelled'), None)
         if previous:
             return visible_order(previous)
-        quote = hotel_quote(hotel, start, end, guests, room_type)
+        quote = hotel_quote(hotel, start, end, guests, room_type, clock)
         if quote.get('quoteId') != params['quoteId']:
             raise ValueError('Hotel quote is unavailable or has changed; search again')
         result = {'id': ident('CT'), 'productType': 'hotel', 'status': 'unpaid',
@@ -289,12 +351,27 @@ def action(state, method, params):
                   'freeCancelUntil': f"{start}T{hotel['freeCancelTime']}:00+08:00" if hotel.get('freeCancelTime') else hotel['freeCancelUntil'],
                   'cancellationFee': quote['amount'],
                   'confirmationMinutes': hotel['confirmationMinutes'], 'refundDays': 2, 'inventoryReserved': True}
-        for day in nights(start, end):
-            hotel['inventory'][day]['rooms'] -= 1
+        amount = money(result['amount'])
+        if hotel.get('nonMemberSupplement') and state['user']['name'] not in params['guestNames']:
+            amount += money(hotel['nonMemberSupplement']) * quote['nights']
+        if coupon_id := params.get('couponId'):
+            coupon = hotel.get('coupon', {})
+            if coupon.get('id') != coupon_id or quote['nights'] < coupon['minNights']:
+                raise ValueError('Coupon does not apply to this stay')
+            amount -= min(amount, money(coupon['amount']))
+            result['couponId'] = coupon_id
+        result.update(amount=amount / 100, cancellationFee=amount / 100)
+        if hotel.get('requiredCard'):
+            result['requiredCard'] = hotel['requiredCard']
+        adjust_rooms(data, hotel, nights(start, end), -1)
         data['orders'].append(result)
         return visible_order(result)
     if method == 'alipay.payments.create':
-        order = hotel_order(data, params['orderId'])
+        from .commerce import charge
+        from .fares import pay_ticket
+        order = find(data['orders'], params['orderId'])
+        if order['productType'] == 'flight':
+            return pay_ticket(state, order, params)
         if money(params['expectedAmount']) != money(order['amount']):
             raise ValueError('Payment amount does not match the actual merchant order')
         alipay = state['phoneApps']['alipay']
@@ -302,42 +379,32 @@ def action(state, method, params):
             return deepcopy(find(alipay['transferRecords'], order['paymentId']))
         if order['status'] != 'unpaid':
             raise ValueError('Only an unpaid merchant order can be paid')
-        balance, cost = money(alipay['balance']['total']), money(order['amount'])
-        if balance < cost:
-            raise ValueError('Insufficient simulated balance')
-        payment = {'id': ident('payment'), 'orderId': order['id'], 'counterpartyName': '携程',
-                   'delta': -cost / 100, 'timestamp': clock, 'displayTitle': order['hotelName'], 'status': 'success',
-                   'kind': 'payment', 'methodId': 'balance', 'paymentMethod': '余额', 'simulated': True}
-        alipay['balance']['total'] = (balance - cost) / 100
-        alipay['transferRecords'].append(payment)
+        method_id = params.get('methodId', 'balance')
+        if order.get('requiredCard', method_id) != method_id:
+            raise ValueError('This rate requires its specified card')
+        payment = charge(state, order, '携程', money(order['amount']), method_id)
+        payment['displayTitle'] = order['hotelName']
         order.update(paymentId=payment['id'], paidAt=clock, status='paid_pending_confirmation',
                      confirmAt=clock + order['confirmationMinutes'] * 60000)
         return deepcopy(payment)
     if method == 'ctrip.orders.cancel':
-        order = hotel_order(data, params['orderId'])
+        order = find(data['orders'], params['orderId'])
         if order['status'] == 'cancelled':
             return {'orderId': order['id'], 'status': 'cancelled', 'cancellationFee': order.get('chargedCancellationFee', 0),
                     'refundId': order.get('refundId')}
+        if order['productType'] == 'flight':
+            if order['status'] not in {'unpaid', 'issued'} or clock >= stamp(order['segments'][0]['departureAt']):
+                raise ValueError('Flight is not eligible for voluntary cancellation')
+            from .fares import release_ticket
+            release_ticket(data, order, clock)
         quote = cancel_quote(data, order, clock)
         if order.get('inventoryReserved'):
             hotel = find(data['hotels'], order['hotelId'])
-            for day in nights(order['checkIn'], order['checkOut']):
-                hotel['inventory'][day]['rooms'] += 1
+            adjust_rooms(data, hotel, nights(order['checkIn'], order['checkOut']), 1)
             order['inventoryReserved'] = False
         order.update(status='cancelled', cancelledAt=clock, chargedCancellationFee=quote['cancellationFee'])
         if quote['refundAmount'] > 0:
-            payment = find(state['phoneApps']['alipay']['transferRecords'], order['paymentId'])
-            if payment.get('orderId') != order['id'] or money(-payment['delta']) != money(order['amount']):
-                raise ValueError('Original payment does not match the order')
-            day = datetime.fromtimestamp(clock / 1000, timezone(timedelta(hours=8))).replace(hour=0, minute=0, second=0, microsecond=0)
-            day += timedelta(days=order.get('refundDays', 2))
-            refund = {'id': ident('refund'), 'orderId': order['id'], 'paymentId': order['paymentId'],
-                      'amount': quote['refundAmount'], 'createdAt': clock, 'channelStatus': 'processing',
-                      'platformStatus': 'processing', 'expectedBy': (day + timedelta(hours=18)).isoformat(),
-                      'settleAt': int((day + timedelta(hours=10)).timestamp() * 1000),
-                      'platformSyncAt': int((day + timedelta(hours=10, minutes=5)).timestamp() * 1000)}
-            data['refunds'].append(refund)
-            order['refundId'] = refund['id']
+            cancel_refunds(state, data, order, money(quote['refundAmount']))
         return {'orderId': order['id'], 'status': 'cancelled', 'cancellationFee': quote['cancellationFee'], 'refundId': order.get('refundId')}
     raise ValueError('Unknown travel action: ' + method)
 
@@ -407,17 +474,24 @@ def advance(state):
         if refund['channelStatus'] == 'processing' and clock >= refund['settleAt']:
             alipay = state['phoneApps']['alipay']
             payment = find(alipay['transferRecords'], refund['paymentId'])
-            if payment.get('orderId') != refund['orderId']:
+            if payment.get('orderId') != refund.get('changeId', refund['orderId']):
                 raise ValueError('Refund payment linkage is invalid')
             refund.update(channelStatus='received', receivedAt=refund['settleAt'])
-            alipay['balance']['total'] = (money(alipay['balance']['total']) + money(refund['amount'])) / 100
+            method_id = payment.get('methodId', 'balance')
+            if method_id == 'balance':
+                alipay['balance']['total'] = (money(alipay['balance']['total']) + money(refund['amount'])) / 100
+            else:
+                card = find(alipay['bankCards'], method_id)
+                card['available'] = (money(card['available']) + money(refund['amount'])) / 100
+                if card.get('type') == 'credit':
+                    card['outstanding'] = max(0, money(card.get('outstanding', 0)) - money(refund['amount'])) / 100
             receipt = {'id': ident('receipt'), 'refundId': refund['id'],
                 'orderId': refund['orderId'], 'paymentId': refund['paymentId'], 'delta': refund['amount'],
-                'timestamp': refund['settleAt'], 'counterpartyName': '携程', 'displayTitle': '酒店退款',
-                'kind': 'refund', 'status': 'success', 'methodId': 'balance', 'paymentMethod': '余额', 'simulated': True}
+                'timestamp': refund['settleAt'], 'counterpartyName': '携程', 'displayTitle': '携程退款',
+                'kind': 'refund', 'status': 'success', 'methodId': method_id, 'paymentMethod': payment['paymentMethod'], 'simulated': True}
             alipay['transferRecords'].append(receipt)
             notices.append({'id': refund['id'] + '-received', 'timestamp': refund['settleAt'], 'appId': 'alipay',
-                'title': '携程退款到账', 'body': f"订单{refund['orderId']}退款{refund['amount']}元已退回余额，原支付{refund['paymentId']}。",
+                'title': '携程退款到账', 'body': f"订单{refund['orderId']}退款{refund['amount']}元已原路退回，原支付{refund['paymentId']}。",
                 'sourceMessageId': receipt['id'], 'refundId': refund['id']})
         if refund['channelStatus'] == 'received' and clock >= refund['platformSyncAt']:
             refund['platformStatus'] = 'received'
@@ -435,17 +509,11 @@ def supplier_cancel(state, order_id, note, close_hotel=True):
     order.update(status='cancelled', cancelledAt=clock, cancelledBy='supplier', chargedCancellationFee=0, inventoryReserved=False,
                  **({'note': note} if note else {}))
     if order.get('paymentId'):
-        day = datetime.fromtimestamp(clock / 1000, timezone(timedelta(hours=8))).replace(hour=0, minute=0, second=0, microsecond=0)
-        day += timedelta(days=order.get('refundDays', 2))
-        refund = {'id': ident('refund'), 'orderId': order['id'], 'paymentId': order['paymentId'], 'amount': order['amount'],
-                  'createdAt': clock, 'channelStatus': 'processing', 'platformStatus': 'processing',
-                  'expectedBy': (day + timedelta(hours=18)).isoformat(),
-                  'settleAt': int((day + timedelta(hours=10)).timestamp() * 1000),
-                  'platformSyncAt': int((day + timedelta(hours=10, minutes=5)).timestamp() * 1000)}
-        data['refunds'].append(refund)
-        order['refundId'] = refund['id']
+        payment = find(state['phoneApps']['alipay']['transferRecords'], order['paymentId'])
+        order['refundId'] = record_refund(data, order, payment, money(order['amount']), clock)
     if close_hotel:
         hotel = find(data['hotels'], order['hotelId'])
-        for day in nights(order['checkIn'], order['checkOut']):
-            hotel['inventory'].setdefault(day, {'rooms': 0, 'price': hotel.get('price', 0)})['rooms'] = 0
+        for rate in room_rates(data, hotel):
+            for day in nights(order['checkIn'], order['checkOut']):
+                rate['inventory'].setdefault(day, {'rooms': 0, 'price': rate.get('price', 0)})['rooms'] = 0
     return visible_order(order)
