@@ -36,8 +36,9 @@ Their type-only calendar and observation references are supplied by the phone
 module during frontend assembly. Studio job and launch types belong to console.
 The service Python installation does not require any frontend source.
 
-`tests` contains transport, storage durability, briefings, contract and standalone
-runtime checks. Its small meeting fixture is test data. Full task-suite, Studio,
+`tests` contains transport, storage durability, approvals, failed-turn policy,
+observation schemas, briefings and standalone runtime checks. Its small meeting
+fixture is test data. Full task-suite, Studio,
 Agent-bridge and Harbor export checks belong to the workspace integration suite.
 
 Source provenance and asset hashes are recorded in [NOTICE](NOTICE).
