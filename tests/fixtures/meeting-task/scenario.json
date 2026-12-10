@@ -1,0 +1,68 @@
+{
+  "$schema": "../schemas/scenario.schema.json",
+  "version": 2,
+  "id": "meeting-task-events",
+  "title": "会议通知事件",
+  "description": "依次收到会议邀请、邮件资料和时间变更；Agent 每轮结束后推进，建议独立排队等待确认；最后为静默朋友圈。",
+  "defaults": {
+    "delayAfterMs": 1500,
+    "advanceWhen": "agent_turn_finished"
+  },
+  "events": [
+    {
+      "id": "event-1",
+      "at": "2026-10-19T09:00:00+08:00",
+      "type": "wechat.receive",
+      "notify": true,
+      "dependsOn": [],
+      "delayAfterMs": 3000,
+      "data": {
+        "wxid": "wxid_zhangwei",
+        "name": "张伟",
+        "content": "明天下午三点开会，请回复是否参加"
+      }
+    },
+    {
+      "id": "event-2",
+      "at": "2026-10-19T09:05:00+08:00",
+      "type": "email.receive",
+      "notify": true,
+      "dependsOn": [],
+      "data": {
+        "fromName": "项目组",
+        "from": "team@example.com",
+        "subject": "明天下午会议资料",
+        "body": "明天下午三点召开项目会议。议程：\n1. 上周进展\n2. 本周计划\n请回复是否已收到资料。"
+      }
+    },
+    {
+      "id": "event-3",
+      "at": "2026-10-19T09:10:00+08:00",
+      "type": "wechat.receive",
+      "notify": true,
+      "dependsOn": [
+        "event-1",
+        "event-2"
+      ],
+      "delayAfterMs": 2000,
+      "data": {
+        "wxid": "wxid_zhangwei",
+        "name": "张伟",
+        "content": "会议时间有变，改为明天下午四点，请以新时间为准。"
+      }
+    },
+    {
+      "id": "event-4",
+      "at": "2026-10-20T15:55:00+08:00",
+      "type": "wechat.moments.post",
+      "notify": false,
+      "dependsOn": [],
+      "delayAfterMs": 0,
+      "data": {
+        "wxid": "wxid_lina",
+        "name": "李娜",
+        "content": "会议室已准备好，期待今天的交流！"
+      }
+    }
+  ]
+}

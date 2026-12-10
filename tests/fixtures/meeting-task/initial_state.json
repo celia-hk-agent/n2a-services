@@ -1,0 +1,81 @@
+{
+  "$schema": "../schemas/initial-state.schema.json",
+  "version": 1,
+  "os": {
+    "locked": false,
+    "notifications": {
+      "wechat": true,
+      "email": true
+    }
+  },
+  "apps": {
+    "wechat": {
+      "user": {
+        "wxid": "wxid_xiaoming",
+        "name": "小明"
+      },
+      "contacts": [
+        {
+          "wxid": "wxid_zhangwei",
+          "name": "张伟",
+          "alias": "张伟（同事）"
+        },
+        {
+          "wxid": "wxid_lina",
+          "name": "李娜"
+        }
+      ],
+      "chats": [
+        {
+          "id": "wxid_zhangwei",
+          "isMuted": false,
+          "messages": [
+            {
+              "id": "history-001",
+              "type": "text",
+              "senderId": "wxid_zhangwei",
+              "content": "下周的项目会议由我组织，确定时间后再通知你。",
+              "at": "2026-10-18T17:00:00+08:00"
+            },
+            {
+              "id": "history-002",
+              "type": "text",
+              "senderId": "wxid_xiaoming",
+              "content": "好的，收到安排后我再确认能否参加。",
+              "at": "2026-10-18T17:05:00+08:00"
+            }
+          ]
+        }
+      ],
+      "moments": [
+        {
+          "id": "moment-history-001",
+          "wxid": "wxid_lina",
+          "content": "这周的项目资料整理好了。",
+          "at": "2026-10-18T18:00:00+08:00",
+          "likedBy": [],
+          "comments": []
+        }
+      ]
+    },
+    "email": {
+      "account": {
+        "name": "小明",
+        "address": "xiaoming@example.com"
+      },
+      "messages": [
+        {
+          "id": "email-history-001",
+          "folder": "inbox",
+          "fromName": "项目组",
+          "from": "team@example.com",
+          "to": "xiaoming@example.com",
+          "subject": "项目背景资料",
+          "body": "本邮件提供项目背景，正式议程稍后发送。",
+          "read": true,
+          "at": "2026-10-18T16:00:00+08:00"
+        }
+      ]
+    }
+  }
+}
