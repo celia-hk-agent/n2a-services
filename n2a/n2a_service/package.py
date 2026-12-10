@@ -12,7 +12,7 @@ from .events import mode
 from .calendar import normalize_event
 from . import judge, npc, phone, simuser, npcs, observations, script as scripts
 
-SCHEMAS = Path(__file__).resolve().parents[1] / "task_packages/schemas"
+SCHEMAS = Path(__file__).with_name("schemas")
 
 
 def timestamp(value):

@@ -8,7 +8,7 @@ import json
 import math
 from jsonschema import Draft202012Validator, FormatChecker
 
-SCHEMA = Path(__file__).resolve().parents[1] / 'task_packages/schemas/observations.schema.json'
+SCHEMA = Path(__file__).with_name('schemas') / 'observations.schema.json'
 
 def ts(value):
     return int(datetime.fromisoformat(value.replace('Z', '+00:00')).timestamp()*1000)

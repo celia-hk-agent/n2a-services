@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import gzip
 from copy import deepcopy
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal, InvalidOperation
@@ -22,13 +23,12 @@ DATA = Path(__file__).with_name('phone_data')
 
 @lru_cache(maxsize=24)
 def asset(name):
-    path = DATA / (name + '.json')
-    if not path.is_file() and (DATA.parents[1] / 'scripts/dev/build_phone_api_assets.py').is_file():
-        from scripts.dev.build_phone_api_assets import build
-        build()
+    if name == 'manifest':
+        return json.loads((DATA / 'manifest.json').read_text())
+    path = DATA / (name + '.json.gz')
     if not path.is_file():
-        raise ValueError(f'Phone catalog {name} is unavailable; run scripts/dev/build_phone_api_assets.py before exporting')
-    return json.loads(path.read_text())
+        raise ValueError(f'Installed N2A phone catalog {name} is missing; reinstall n2a-services')
+    return json.loads(gzip.decompress(path.read_bytes()))
 
 
 def validate(value, schema):

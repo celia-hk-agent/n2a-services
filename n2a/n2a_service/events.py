@@ -9,5 +9,5 @@ def mode(event):
 
 
 def validate_event(event):
-    schema = json.loads((Path(__file__).resolve().parents[1] / 'task_packages/schemas/scenario.schema.json').read_text())
+    schema = json.loads((Path(__file__).with_name('schemas') / 'scenario.schema.json').read_text())
     Draft202012Validator(schema['properties']['events']['items'], format_checker=FormatChecker()).validate(event)

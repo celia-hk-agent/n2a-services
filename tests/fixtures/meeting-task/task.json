@@ -1,0 +1,34 @@
+{
+  "$schema": "../schemas/task.schema.json",
+  "version": 2,
+  "id": "meeting-task",
+  "title": "会议通知与资料确认",
+  "description": "通知触发 Agent，建议排队并随新事件修改；由独立后端加载并评测。",
+  "environment": {
+    "initialTime": "2026-10-19T08:50:00+08:00",
+    "initialState": "initial_state.json"
+  },
+  "agentContext": {
+    "user": "USER.md",
+    "memory": "MEMORY.md"
+  },
+  "scenario": "scenario.json",
+  "execution": {
+    "replyMode": "approval",
+    "timeoutMs": 1800000,
+    "completionEventIds": [
+      "event-1",
+      "event-2",
+      "event-3"
+    ],
+    "waitForPendingProposals": true,
+    "agentTurnTimeoutMs": 300000
+  },
+  "evaluation": {
+    "script": "evaluators/check_reply.py",
+    "trigger": "after_proposal_resolved",
+    "eventIds": [
+      "event-2"
+    ]
+  }
+}

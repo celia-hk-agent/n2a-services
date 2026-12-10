@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "n2a-services"
+version = "0.2.0"
+description = "N2A HTTP protocol, API contracts and transactional phone service"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+server = ["jsonschema>=4.23,<5", "PyYAML>=6,<7", "n2a-orchestrator>=0.2,<0.3"]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+n2a-service = "n2a_service.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["n2a"]
+include = ["n2a_service*", "n2a_protocol*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+n2a_service = ["phone_settings.json", "phone_data/*.json", "phone_data/*.json.gz", "schemas/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
