@@ -67,7 +67,7 @@ WEEKDAY = '一二三四五六日'
 @lru_cache(maxsize=1)
 def _event_validator():
     # Same contract as events.validate_event, parsed once: drafts re-check every pending event per tool call.
-    schema = json.loads((Path(__file__).resolve().parents[1] / 'task_packages/schemas/scenario.schema.json').read_text())
+    schema = json.loads((Path(__file__).with_name('schemas') / 'scenario.schema.json').read_text())
     return Draft202012Validator(schema['properties']['events']['items'], format_checker=FormatChecker())
 
 

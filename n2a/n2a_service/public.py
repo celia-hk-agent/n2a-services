@@ -12,6 +12,7 @@ from .npcs import routes, fictional_number
 from .storage import RunStore
 from . import scheduler_agent as planner_contract
 from .script import Draft
+from .assets import validate_phone_assets
 
 INTERFACE_VERSION = 1
 
@@ -20,5 +21,5 @@ def read_frozen_checkpoint(path, seq):
     """Read an operator-owned archived bundle; never mutate or create a run."""
     return next((row for row in RunStore(path).load()['eventSnapshots'] if row['seq'] == seq), None)
 
-__all__ = ['planner_contract', 'Draft', 'INTERFACE_VERSION', 'load_package', 'CALENDAR_READS', 'PHONE_READS',
+__all__ = ['planner_contract', 'Draft', 'INTERFACE_VERSION', 'load_package', 'validate_phone_assets', 'CALENDAR_READS', 'PHONE_READS',
            'reference_catalog', 'hong_kong_number', 'routes', 'fictional_number', 'read_frozen_checkpoint']
