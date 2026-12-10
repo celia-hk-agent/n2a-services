@@ -223,6 +223,15 @@ class StorageTests(unittest.TestCase):
             self.assertEqual(self.store.observe()['state']['count'], 2)
         self.store.flush(timeout=5)
 
+    def test_a_new_run_is_complete_on_disk_before_its_directory_is_renamed(self):
+        # Runtime.create commits in a temporary directory and renames it; an unwritten commit there was lost.
+        from n2a_service.runtime import Runtime
+        root = self.path.parent
+        runtime = Runtime(root / 'runs', Path(__file__).parent / 'fixtures')
+        run = runtime.create('meeting-task')['runId']
+        saved = json.loads((root / 'runs' / run / 'state.json').read_text())
+        self.assertIn('npcRuntime', saved)
+        RunStore(root / 'runs' / run / 'state.json').flush()
 
 
 if __name__ == '__main__':
